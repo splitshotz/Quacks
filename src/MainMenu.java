@@ -11,10 +11,13 @@ public class MainMenu extends gameScreen {
 	
 	private Button playButton = new Button(167, 394, 590, 680);
 	private Button exitButton = new Button(910, 1138, 590, 680);
+	private Button helpButton = new Button(12, 86, 8, 80);
 	
 	public MainMenu() throws IOException {
 		super("/images/TitleScreen.png"); 
 		buttonList.add(playButton);
+		buttonList.add(exitButton);
+		buttonList.add(helpButton);
 	
 	}
 	
@@ -26,7 +29,11 @@ public class MainMenu extends gameScreen {
         System.out.println("Clicked at: " + clickX + ", " + clickY);
         
         if (playButton.wasClicked(clickX, clickY)) {
-        	System.out.println("PLAY BUTTON CLICKED!");
+        	GameState.setScreen("PlayerSetup");
+        }
+        
+        if (helpButton.wasClicked(clickX, clickY)) {
+        	System.out.println("HELP BUTTON CLICKED!");
         }
         
         if (exitButton.wasClicked(clickX, clickY)) {

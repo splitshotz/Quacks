@@ -14,7 +14,7 @@ public class GameState {
 		decisions = new LinkedList<>();
 	}
 	
-	public void setScreen(String screenName) {
+	public static void setScreen(String screenName) {
 		QuacksRunner.getQFrame().setScreen(screenName);
 	}
 	

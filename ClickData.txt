@@ -1,2 +1,122 @@
 TitleScreen Startbutton: topLeft: 167,590   bottomRight: 394,680
 TitleScreen Quitbutton:  topLeft: 910,590   bottomRight: 1138,680
+TitleScreen Helpbutton:  topLeft: 12,8   bottomRight: 86,80
+
+
+PlayerSetup HelpButton: topLeft: 1193,5   bottomRight: 1262,74
+PlayerSetup BackButton: topLeft: 174,620   bottomRight: 412,699
+PlayerSetup StartButton: topLeft: 867,620   bottomRight: 1105,699
+
+PlayerSetup Name1Field: topLeft: 284,202   bottomRight: 755,253
+PlayerSetup Name2Field: topLeft: 284,286   bottomRight: 755,336
+PlayerSetup Name3Field: topLeft: 284,369   bottomRight: 755,419
+PlayerSetup Name4Field: topLeft: 284,452   bottomRight: 755,503
+
+PlayerSetup Red1: topLeft: 790,208   bottomRight: 829,247
+PlayerSetup Blue1: topLeft: 860,208   bottomRight: 899,247
+PlayerSetup Yellow1: topLeft: 930,208   bottomRight: 969,247
+PlayerSetup Green1: topLeft: 1000,208   bottomRight: 1039,247
+
+PlayerSetup Red2: topLeft: 790,292   bottomRight: 829,331
+PlayerSetup Blue2: topLeft: 860,292   bottomRight: 899,331
+PlayerSetup Yellow2: topLeft: 930,292   bottomRight: 969,331
+PlayerSetup Green2: topLeft: 1000,292   bottomRight: 1039,331
+
+PlayerSetup Red3: topLeft: 790,375   bottomRight: 829,414
+PlayerSetup Blue3: topLeft: 860,375   bottomRight: 899,414
+PlayerSetup Yellow3: topLeft: 930,375   bottomRight: 969,414
+PlayerSetup Green3: topLeft: 1000,375   bottomRight: 1039,414
+
+PlayerSetup Red4: topLeft: 790,458   bottomRight: 829,497
+PlayerSetup Blue4: topLeft: 860,458   bottomRight: 899,497
+PlayerSetup Yellow4: topLeft: 930,458   bottomRight: 969,497
+PlayerSetup Green4: topLeft: 1000,458   bottomRight: 1039,497
+
+
+StartRound HelpButton: topLeft: 1193,5   bottomRight: 1262,74
+
+StartRound StartBrewingButton: topLeft: 774,617   bottomRight: 1252,699
+
+
+Brewing HelpButton: topLeft: 1193,5   bottomRight: 1262,74
+Brewing ScoresButton: topLeft: 980,12   bottomRight: 1172,67
+Brewing DoneButton: topLeft: 767,12   bottomRight: 959,67
+
+Brewing RedDrawButton: topLeft: 364,277   bottomRight: 622,329
+Brewing RedStopButton: topLeft: 364,340   bottomRight: 485,384
+Brewing RedFlaskButton: topLeft: 500,340   bottomRight: 622,384
+
+Brewing BlueDrawButton: topLeft: 1004,277   bottomRight: 1262,329
+Brewing BlueStopButton: topLeft: 1004,340   bottomRight: 1125,384
+Brewing BlueFlaskButton: topLeft: 1140,340   bottomRight: 1262,384
+
+Brewing YellowDrawButton: topLeft: 364,598   bottomRight: 622,650
+Brewing YellowStopButton: topLeft: 364,661   bottomRight: 485,705
+Brewing YellowFlaskButton: topLeft: 500,662   bottomRight: 622,705
+
+Brewing GreenDrawButton: topLeft: 1004,598   bottomRight: 1262,650
+Brewing GreenStopButton: topLeft: 1004,661   bottomRight: 1125,705
+Brewing GreenFlaskButton: topLeft: 1140,662   bottomRight: 1262,705
+
+
+Evaluation HelpButton: topLeft: 1193,5   bottomRight: 1262,74
+
+Evaluation BonusDieTab: topLeft: 27,102   bottomRight: 252,148
+Evaluation ChipActionsTab: topLeft: 274,102   bottomRight: 499,148
+Evaluation RubiesTab: topLeft: 520,102   bottomRight: 745,148
+Evaluation PointsTab: topLeft: 767,102   bottomRight: 992,148
+
+Evaluation PickPointsButton: topLeft: 674,400   bottomRight: 925,452
+Evaluation PickCoinsButton: topLeft: 674,467   bottomRight: 925,519
+
+Evaluation RollButton: topLeft: 467,600   bottomRight: 619,665
+Evaluation GoToShopButton: topLeft: 667,574   bottomRight: 1252,692
+
+
+Shop HelpButton: topLeft: 1193,5   bottomRight: 1262,74
+
+Shop PumpkinCard: topLeft: 27,117   bottomRight: 212,315
+Shop Pumpkin1: topLeft: 40,270   bottomRight: 94,297
+
+Shop CrowSkullCard: topLeft: 227,117   bottomRight: 412,315
+Shop CrowSkull1: topLeft: 240,270   bottomRight: 294,297
+Shop CrowSkull2: topLeft: 298,270   bottomRight: 352,297
+Shop CrowSkull4: topLeft: 357,270   bottomRight: 411,297
+
+Shop ToadstoolCard: topLeft: 427,117   bottomRight: 612,315
+Shop Toadstool1: topLeft: 440,270   bottomRight: 494,297
+Shop Toadstool2: topLeft: 498,270   bottomRight: 552,297
+Shop Toadstool4: topLeft: 557,270   bottomRight: 611,297
+
+Shop SpiderCard: topLeft: 627,117   bottomRight: 812,315
+Shop Spider1: topLeft: 640,270   bottomRight: 694,297
+Shop Spider2: topLeft: 698,270   bottomRight: 752,297
+Shop Spider4: topLeft: 757,270   bottomRight: 811,297
+
+Shop MandrakeCard: topLeft: 27,337   bottomRight: 212,535
+Shop Mandrake1: topLeft: 40,490   bottomRight: 94,517
+Shop Mandrake2: topLeft: 98,490   bottomRight: 152,517
+Shop Mandrake4: topLeft: 157,490   bottomRight: 211,517
+
+Shop GhostCard: topLeft: 227,337   bottomRight: 412,535
+
+Shop HawkmothCard: topLeft: 427,337   bottomRight: 612,535
+Shop Hawkmoth1: topLeft: 440,490   bottomRight: 494,517
+
+Shop MoveDropButton: topLeft: 639,420   bottomRight: 797,463
+Shop FillFlaskButton: topLeft: 639,477   bottomRight: 797,519
+
+Shop CartSlot1: topLeft: 860,187   bottomRight: 1232,286
+Shop CartSlot2: topLeft: 860,300   bottomRight: 1232,399
+
+Shop BuyButton: topLeft: 860,467   bottomRight: 1232,523
+Shop ClearButton: topLeft: 27,613   bottomRight: 399,699
+Shop DoneButton: topLeft: 840,614   bottomRight: 1252,699
+
+
+ScoreBoard BackButton: topLeft: 5,653   bottomRight: 143,699
+
+
+GameOver PlayAgainButton: topLeft: 787,247   bottomRight: 1105,465
+GameOver MenuButton: topLeft: 787,490   bottomRight: 1105,582
+GameOver QuitButton: topLeft: 787,600   bottomRight: 1105,692

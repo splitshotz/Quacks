@@ -43,7 +43,7 @@ public class QuacksFrame extends JFrame {
 		setVisible(true);
 		
 		//Starts on main screen
-		cardLayout.show(mainPanel, "mainMenu");
+		cardLayout.show(mainPanel, "MainMenu");
 		
 	}
 	
