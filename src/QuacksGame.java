@@ -222,7 +222,7 @@ public class QuacksGame extends JFrame {
 
 	static BufferedImage image(String name) {
 		try {
-			return ImageIO.read(new File("src/assets/" + name));
+			return ImageIO.read(new File("src/images/" + name));
 		} catch (Exception e) {
 		}
 		return null;
