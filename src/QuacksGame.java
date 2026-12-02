@@ -1,4 +1,3 @@
-package quacks;
 import javax.swing.*;
 import java.awt.*;
 import java.util.*;
@@ -222,7 +221,7 @@ public class QuacksGame extends JFrame {
 
 	static BufferedImage image(String name) {
 		try {
-			return ImageIO.read(new File("src/images/" + name));
+			return ImageIO.read(QuacksGame.class.getResource("/images/" + name));
 		} catch (Exception e) {
 		}
 		return null;
@@ -289,6 +288,7 @@ public class QuacksGame extends JFrame {
 
 		ImagePlayerSetup() {
 			setLayout(null);
+			setSize(1920, 1080);
 			setBackground(Color.BLACK);
 			picture = image("player-setup.png");
 			for (int i = 0; i < N; i++) {
