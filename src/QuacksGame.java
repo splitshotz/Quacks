@@ -1318,7 +1318,7 @@ public class QuacksGame extends JFrame {
 		} else
 			gameOver();
 	}
-
+ 
 	void gameOver() {
 		List<P> order = new ArrayList<>(Arrays.asList(ps));
 		for (int i = 0; i < order.size(); i++) {
