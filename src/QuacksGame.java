@@ -1,16 +1,18 @@
+package quacks;
+
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 import java.util.*;
 import java.util.List;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.File;
 
 public class QuacksGame extends JFrame {
-	static final int N = 4, LAST = 33;
-	static final int[] VP = { 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 7, 8, 9,
-			10, 11, 12, 15 };
-	static final Set<Integer> RUBY = new HashSet<>(Arrays.asList(5, 9, 13, 16, 20, 24, 28, 32));
+	static final int N = 4, LAST = 53;
+	static final int[] VP = { 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
+			5, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 13, 14, 15 };
+	static final int[] RUBIES = { 5, 9, 13, 16, 20, 24, 28, 34, 36, 40, 42, 46, 50, 52 };
 
 	enum C {
 		WHITE, ORANGE, GREEN, BLUE, RED, YELLOW, PURPLE, BLACK
@@ -110,7 +112,9 @@ public class QuacksGame extends JFrame {
 				bag.add(new Chip(C.WHITE, 1));
 			for (int i = 0; i < 2; i++)
 				bag.add(new Chip(C.WHITE, 2));
-			bag.addAll(Arrays.asList(new Chip(C.WHITE, 3), new Chip(C.ORANGE, 1), new Chip(C.GREEN, 1)));
+			bag.add(new Chip(C.WHITE, 3));
+			bag.add(new Chip(C.ORANGE, 1));
+			bag.add(new Chip(C.GREEN, 1));
 		}
 
 		int count(C color) {
@@ -135,6 +139,13 @@ public class QuacksGame extends JFrame {
 	final P[] ps = new P[N];
 	int round = 1, active = 0, cardEffect = 0;
 	boolean advancingBrew = false;
+
+	static boolean isRuby(int space) {
+		for (int r : RUBIES)
+			if (r == space)
+				return true;
+		return false;
+	}
 
 	static int ratTails(int trailingScore, int leaderScore) {
 		return Math.max(0, leaderScore / 2 - trailingScore / 2);
@@ -192,30 +203,26 @@ public class QuacksGame extends JFrame {
 		market.clear();
 		market.add(new Item(C.ORANGE, 1, 3));
 		market.add(new Item(C.BLACK, 1, 10));
-		for (C c : new C[] { C.GREEN, C.BLUE, C.RED, C.YELLOW }) {
-			int[] costs = { 8, 12, 18 };
-			if (c == C.GREEN)
-				costs = new int[] { 4, 8, 14 };
-			else if (c == C.BLUE)
-				costs = new int[] { 5, 10, 20 };
-			else if (c == C.RED)
-				costs = new int[] { 7, 11, 17 };
+		C[] colors = { C.GREEN, C.BLUE, C.RED, C.YELLOW };
+		int[][] allCosts = { { 4, 8, 14 }, { 5, 10, 20 }, { 7, 11, 17 }, { 8, 12, 18 } };
+		int[] values = { 1, 2, 4 };
+		for (int i = 0; i < colors.length; i++)
 			for (int j = 0; j < 3; j++)
-				market.add(new Item(c, new int[] { 1, 2, 4 }[j], costs[j]));
-		}
+				market.add(new Item(colors[i], values[j], allCosts[i][j]));
 		market.add(new Item(C.PURPLE, 1, 11));
 	}
 
 	void setupDeck() {
 		deck.clear();
-		deck.addAll(Arrays.asList(new Card("Each player rolls the bonus die", 0),
-				new Card("All droplets move forward one step", 2),
-				new Card("Choose black 1, a legal 2-chip, or three rubies", 7),
-				new Card("Take four points or discard a white 1", 8), new Card("Rat tails are doubled this round", 9),
-				new Card("Ruby spaces award an extra ruby", 13),
-				new Card("Return your first white chip to your bag", 14),
-				new Card("Refill every flask after evaluation", 18),
-				new Card("The explosion threshold is nine this round", 19)));
+		deck.add(new Card("Each player rolls the bonus die", 0));
+		deck.add(new Card("All droplets move forward one step", 2));
+		deck.add(new Card("Choose black 1, a legal 2-chip, or three rubies", 7));
+		deck.add(new Card("Take four points or discard a white 1", 8));
+		deck.add(new Card("Rat tails are doubled this round", 9));
+		deck.add(new Card("Ruby spaces award an extra ruby", 13));
+		deck.add(new Card("Return your first white chip to your bag", 14));
+		deck.add(new Card("Refill every flask after evaluation", 18));
+		deck.add(new Card("The explosion threshold is nine this round", 19));
 		Collections.shuffle(deck, rng);
 	}
 
@@ -250,50 +257,39 @@ public class QuacksGame extends JFrame {
 	}
 
 	class ImageMenu extends JPanel {
-		final BufferedImage picture;
+		final BufferedImage picture = image("main-menu.png");
 		final JButton play = button("", () -> QuacksGame.this.show("setup"));
 		final JButton quit = button("", () -> dispose());
 
 		ImageMenu() {
 			setLayout(null);
 			setBackground(Color.BLACK);
-			picture = image("main-menu.png");
 			transparent(this, play, quit);
 		}
 
-		int[] imageBounds() {
-			return fit(this, 361, 202);
-		}
-
 		public void doLayout() {
-			int[] a = imageBounds();
-			play.setBounds(a[0] + a[2] * 44 / 361, a[1] + a[3] * 161 / 202, a[2] * 70 / 361, a[3] * 37 / 202);
-			quit.setBounds(a[0] + a[2] * 247 / 361, a[1] + a[3] * 160 / 202, a[2] * 75 / 361, a[3] * 38 / 202);
+			int[] a = fit(this, 361, 202);
+			play.setBounds(hitbox(a, 361, 202, 44, 161, 70, 37));
+			quit.setBounds(hitbox(a, 361, 202, 247, 160, 75, 38));
 		}
 
 		protected void paintComponent(Graphics g) {
 			super.paintComponent(g);
-			int[] a = imageBounds();
-			Graphics2D g2 = (Graphics2D) g.create();
-			g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-			g2.drawImage(picture, a[0], a[1], a[2], a[3], null);
-			g2.dispose();
+			int[] a = fit(this, 361, 202);
+			g.drawImage(picture, a[0], a[1], a[2], a[3], null);
 		}
 	}
 
 	class ImagePlayerSetup extends JPanel {
-		final BufferedImage picture;
+		final BufferedImage picture = image("player-setup.png");
 		final JButton back = button("", () -> QuacksGame.this.show("menu")),
 				start = button("", QuacksGame.this::newGame);
 
 		ImagePlayerSetup() {
 			setLayout(null);
-			setSize(1920, 1080);
 			setBackground(Color.BLACK);
-			picture = image("player-setup.png");
 			for (int i = 0; i < N; i++) {
 				names[i] = new JTextField("Player " + (i + 1));
-				names[i].setFont(new Font("SansSerif", Font.BOLD, 28));
 				names[i].setBackground(Color.WHITE);
 				names[i].setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
 				add(names[i]);
@@ -301,102 +297,81 @@ public class QuacksGame extends JFrame {
 			transparent(this, back, start);
 		}
 
-		int[] setupImageBounds() {
-			return fit(this, 1920, 1080);
-		}
-
-		Rectangle imageRect(int x, int y, int w, int h) {
-			return hitbox(setupImageBounds(), 1920, 1080, x, y, w, h);
-		}
-
 		public void doLayout() {
+			int[] a = fit(this, 1920, 1080);
 			for (int i = 0; i < N; i++) {
-				names[i].setBounds(imageRect(446, 309 + i * 125, 678, 60));
-				float size = Math.max(12f, setupImageBounds()[2] * 29f / 1920f);
-				names[i].setFont(names[i].getFont().deriveFont(size));
+				names[i].setBounds(hitbox(a, 1920, 1080, 446, 309 + i * 125, 678, 60));
+				names[i].setFont(new Font("SansSerif", Font.BOLD, Math.max(12, a[2] * 29 / 1920)));
 			}
-			back.setBounds(imageRect(255, 920, 370, 140));
-			start.setBounds(imageRect(1290, 920, 375, 140));
+			back.setBounds(hitbox(a, 1920, 1080, 255, 920, 370, 140));
+			start.setBounds(hitbox(a, 1920, 1080, 1290, 920, 375, 140));
 		}
 
 		protected void paintComponent(Graphics g) {
 			super.paintComponent(g);
-			Graphics2D g2 = (Graphics2D) g.create();
-			int[] a = setupImageBounds();
-			g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-			g2.drawImage(picture, a[0], a[1], a[2], a[3], null);
-			Rectangle cover = imageRect(1150, 248, 460, 510);
-			g2.setColor(new Color(242, 205, 55));
-			g2.fillRect(cover.x, cover.y, cover.width, cover.height);
-			g2.dispose();
+			int[] a = fit(this, 1920, 1080);
+			g.drawImage(picture, a[0], a[1], a[2], a[3], null);
+			Rectangle cover = hitbox(a, 1920, 1080, 1150, 248, 460, 510);
+			g.setColor(new Color(242, 205, 55));
+			g.fillRect(cover.x, cover.y, cover.width, cover.height);
 		}
 	}
 
 	class RoundStartImage extends JPanel {
-		final BufferedImage picture;
+		final BufferedImage picture = image("round-start.png");
 		final JButton begin = button("", QuacksGame.this::beginBrewing);
 
 		RoundStartImage() {
 			setLayout(null);
 			setBackground(new Color(77, 51, 32));
-			picture = image("round-start.png");
 			transparent(this, begin);
 		}
 
-		int[] fitBounds() {
-			return fit(this, 1920, 1080);
-		}
-
 		public void doLayout() {
-			int[] b = fitBounds();
-			begin.setBounds(b[0] + b[2] * 1157 / 1920, b[1] + b[3] * 917 / 1080, b[2] * 729 / 1920, b[3] * 140 / 1080);
+			begin.setBounds(hitbox(fit(this, 1920, 1080), 1920, 1080, 1157, 917, 729, 140));
 		}
 
 		void lines(Graphics2D g, String text, int x, int y, int width, int fontSize, int maxLines) {
 			g.setFont(new Font("SansSerif", Font.BOLD, fontSize));
 			g.setColor(Color.BLACK);
 			int line = 0;
-			StringBuilder row = new StringBuilder();
-			for (String word : text.split("\\s+")) {
-				String next = row.length() == 0 ? word : row + " " + word;
-				if (g.getFontMetrics().stringWidth(next) > width && row.length() > 0) {
-					g.drawString(row.toString(), x, y + line * (fontSize + 7));
+			String row = "";
+			for (String word : text.split(" ")) {
+				String next = row.isEmpty() ? word : row + " " + word;
+				if (g.getFontMetrics().stringWidth(next) > width && !row.isEmpty()) {
+					g.drawString(row, x, y + line * (fontSize + 7));
 					line++;
-					row.setLength(0);
-					row.append(word);
+					row = word;
 					if (line >= maxLines)
 						return;
-				} else {
-					row.setLength(0);
-					row.append(next);
-				}
+				} else
+					row = next;
 			}
 			if (line < maxLines)
-				g.drawString(row.toString(), x, y + line * (fontSize + 7));
+				g.drawString(row, x, y + line * (fontSize + 7));
 		}
 
 		static Point scorePosition(int score, int player) {
 			if (score <= 0)
 				return new Point(310 + (player % 2) * 70, 612 + (player / 2) * 68);
-			int s = Math.min(50, score);
-			if (s == 1)
-				return new Point(188, 755);
+			int s = score % 50;
+			if (s == 0)
+				s = 50;
 			if (s <= 11)
-				return new Point(188, 755 - (s - 1) * 51);
+				return new Point(188, 755 - (s - 1) * 54);
 			if (s <= 26)
-				return new Point(188 + (s - 12) * 56, 210);
+				return new Point(236 + (s - 12) * 53, 210);
 			if (s <= 37)
-				return new Point(975, 260 + (s - 27) * 49);
-			return new Point(922 - (s - 38) * 56, 751);
+				return new Point(975, 256 + (s - 27) * 49);
+			return new Point(926 - (s - 38) * 53, 751);
 		}
 
 		protected void paintComponent(Graphics gg) {
 			super.paintComponent(gg);
-			int[] b = fitBounds();
+			int[] b = fit(this, 1920, 1080);
 			Graphics2D g = (Graphics2D) gg.create();
 			g.translate(b[0], b[1]);
 			g.scale(b[2] / 1920.0, b[3] / 1080.0);
-			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 			g.drawImage(picture, 0, 0, 1920, 1080, null);
 			g.setFont(new Font("SansSerif", Font.BOLD, 72));
 			g.setColor(Color.BLACK);
@@ -418,130 +393,151 @@ public class QuacksGame extends JFrame {
 				g.setFont(new Font("SansSerif", Font.BOLD, 36));
 				g.drawString(ps[i].score == leader ? "LEADER" : "+" + ps[i].rats, ratX[i], ratY[i]);
 				g.setFont(new Font("SansSerif", Font.BOLD, 46));
-				g.drawString(String.valueOf(ps[i].score), scoreX[i], 972);
+				g.drawString("" + ps[i].score, scoreX[i], 972);
 			}
-			Map<Integer, Integer> ties = new HashMap<>();
-			for (int i = 0; i < N; i++)
-				if (ps[i] != null) {
-					P pl = ps[i];
-					Point at = scorePosition(pl.score, i);
-					int count = ties.getOrDefault(pl.score, 0);
-					ties.put(pl.score, count + 1);
-					int x = at.x + (pl.score == 0 ? 0 : (count % 2) * 21) - 15;
-					int y = at.y + (pl.score == 0 ? 0 : (count / 2) * 21) - 15;
-					g.setColor(colors[i]);
-					g.fillOval(x, y, 31, 31);
-					g.setColor(Color.BLACK);
-					g.setStroke(new BasicStroke(3));
-					g.drawOval(x, y, 31, 31);
-					g.setFont(new Font("SansSerif", Font.BOLD, 15));
-					g.drawString("" + (i + 1), x + 10, y + 21);
+			for (int i = 0; i < N; i++) {
+				if (ps[i] == null)
+					continue;
+				P pl = ps[i];
+				int count = 0;
+				int trackPos = pl.score <= 0 ? 0 : (pl.score % 50 == 0 ? 50 : pl.score % 50);
+				for (int j = 0; j < i; j++) {
+					if (ps[j] == null)
+						continue;
+					int otherPos = ps[j].score <= 0 ? 0 : (ps[j].score % 50 == 0 ? 50 : ps[j].score % 50);
+					if (otherPos == trackPos)
+						count++;
 				}
+				Point at = scorePosition(pl.score, i);
+				int x = at.x + (pl.score <= 0 ? 0 : (count % 2) * 18 - 9) - 15;
+				int y = at.y + (pl.score <= 0 ? 0 : (count / 2) * 18 - 9) - 15;
+				g.setColor(colors[i]);
+				g.fillOval(x, y, 31, 31);
+				g.setColor(Color.BLACK);
+				g.setStroke(new BasicStroke(3));
+				g.drawOval(x, y, 31, 31);
+				g.setFont(new Font("SansSerif", Font.BOLD, 15));
+				g.drawString("" + (i + 1), x + 10, y + 21);
+			}
 			g.dispose();
 		}
 	}
 
 	class BrewingImage extends JPanel {
-		final BufferedImage picture;
-		final JButton drawB = button("", QuacksGame.this::draw), stopB = button("", QuacksGame.this::stop),
-				flaskB = button("", QuacksGame.this::flask);
-		static final Point[] POT_SPACES = { new Point(565, 550), new Point(645, 576), new Point(705, 511),
-				new Point(663, 433), new Point(574, 424), new Point(488, 461), new Point(439, 526), new Point(452, 600),
-				new Point(530, 639), new Point(615, 651), new Point(704, 635), new Point(776, 576), new Point(812, 513),
-				new Point(788, 440), new Point(741, 369), new Point(658, 329), new Point(562, 331), new Point(479, 343),
-				new Point(400, 390), new Point(362, 463), new Point(353, 540), new Point(352, 614), new Point(416, 679),
-				new Point(494, 733), new Point(581, 748), new Point(680, 749), new Point(764, 730), new Point(829, 677),
-				new Point(898, 605), new Point(912, 520), new Point(899, 449), new Point(864, 361), new Point(795, 293),
-				new Point(703, 256) };
+		final BufferedImage picture = image("brewing-screen.png");
+		final JButton[] drawB = new JButton[N], stopB = new JButton[N], flaskB = new JButton[N];
+
+		static final int[][] POT1_SPACES = { { 242, 336 }, { 289, 353 }, { 326, 324 }, { 302, 283 }, { 250, 278 },
+				{ 198, 291 }, { 168, 322 }, { 184, 360 }, { 225, 390 }, { 277, 397 }, { 329, 397 }, { 370, 370 },
+				{ 385, 326 }, { 372, 280 }, { 346, 241 }, { 296, 220 }, { 242, 220 }, { 193, 235 }, { 158, 265 },
+				{ 123, 295 }, { 115, 339 }, { 130, 380 }, { 164, 415 }, { 214, 436 }, { 261, 460 }, { 311, 460 },
+				{ 359, 445 }, { 398, 416 }, { 420, 378 }, { 435, 328 }, { 428, 282 }, { 408, 234 }, { 368, 196 },
+				{ 322, 178 }, { 274, 173 }, { 221, 177 }, { 172, 193 }, { 126, 215 }, { 92, 247 }, { 70, 285 },
+				{ 61, 327 }, { 70, 373 }, { 88, 415 }, { 120, 451 }, { 156, 477 }, { 208, 493 }, { 260, 503 },
+				{ 311, 501 }, { 359, 485 }, { 402, 468 }, { 434, 428 }, { 464, 390 }, { 480, 342 }, { 476, 271 } };
+		static final int[] POT_OFF_X = { 0, 960, 0, 960 }, POT_OFF_Y = { 0, 0, 482, 482 };
+		static final int[] QUAD_X = { 544, 1503, 544, 1503 }, QUAD_Y = { 135, 135, 619, 619 };
 
 		BrewingImage() {
 			setLayout(null);
-			setBackground(new Color(153, 110, 70));
-			picture = image("brewing-screen.png");
-			transparent(this, drawB, stopB, flaskB);
-		}
-
-		int[] fitBounds() {
-			return fit(this, 1920, 1080);
-		}
-
-		Rectangle r(int x, int y, int w, int h) {
-			return hitbox(fitBounds(), 1920, 1080, x, y, w, h);
+			setBackground(new Color(120, 82, 52));
+			for (int i = 0; i < N; i++) {
+				int idx = i;
+				drawB[i] = button("", () -> drawFor(idx));
+				stopB[i] = button("", () -> stopFor(idx));
+				flaskB[i] = button("", () -> flaskFor(idx));
+				transparent(this, drawB[i], stopB[i], flaskB[i]);
+			}
 		}
 
 		public void doLayout() {
-			drawB.setBounds(r(1070, 645, 690, 150));
-			stopB.setBounds(r(1072, 819, 335, 155));
-			flaskB.setBounds(r(1430, 819, 335, 155));
+			int[] b = fit(this, 1920, 1080);
+			for (int i = 0; i < N; i++) {
+				drawB[i].setBounds(hitbox(b, 1920, 1080, QUAD_X[i], QUAD_Y[i] + 277, 392, 82));
+				stopB[i].setBounds(hitbox(b, 1920, 1080, QUAD_X[i], QUAD_Y[i] + 372, 191, 70));
+				flaskB[i].setBounds(hitbox(b, 1920, 1080, QUAD_X[i] + 207, QUAD_Y[i] + 373, 186, 68));
+			}
+		}
+
+		Point spacePoint(int i, int space) {
+			int s = Math.max(0, Math.min(space, POT1_SPACES.length - 1));
+			return new Point(POT1_SPACES[s][0] + POT_OFF_X[i], POT1_SPACES[s][1] + POT_OFF_Y[i]);
 		}
 
 		protected void paintComponent(Graphics gg) {
 			super.paintComponent(gg);
-			int[] b = fitBounds();
+			int[] b = fit(this, 1920, 1080);
 			Graphics2D g = (Graphics2D) gg.create();
 			g.translate(b[0], b[1]);
 			g.scale(b[2] / 1920.0, b[3] / 1080.0);
-			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 			g.drawImage(picture, 0, 0, 1920, 1080, null);
-			if (ps[active] != null) {
-				P p = ps[active];
-				g.setColor(Color.BLACK);
+
+			g.setColor(new Color(255, 243, 203, 230));
+			g.fillRoundRect(32, 24, 520, 62, 18, 18);
+			g.setColor(Color.BLACK);
+			g.setStroke(new BasicStroke(3));
+			g.drawRoundRect(32, 24, 520, 62, 18, 18);
+			g.setFont(new Font("SansSerif", Font.BOLD, 30));
+			g.drawString("ROUND " + round + " / 9" + (round == 9 ? " (1 DRAW EACH)" : ""), 52, 65);
+
+			int threshold = cardEffect == 19 ? 9 : 7;
+			for (int i = 0; i < N; i++) {
+				P p = ps[i];
+				if (p == null)
+					continue;
+				int qx = QUAD_X[i], qy = QUAD_Y[i];
+
+				g.setColor(Color.WHITE);
 				String title = p.name.toUpperCase();
-				int fontSize = 82;
+				int fontSize = 34;
 				g.setFont(new Font("SansSerif", Font.BOLD, fontSize));
-				while (fontSize > 34 && g.getFontMetrics().stringWidth(title) > 580) {
-					fontSize -= 4;
+				while (fontSize > 18 && g.getFontMetrics().stringWidth(title) > 310) {
+					fontSize -= 2;
 					g.setFont(new Font("SansSerif", Font.BOLD, fontSize));
 				}
-				g.drawString(title, 1070, 219);
-				g.setColor(Color.BLACK);
-				g.setFont(new Font("SansSerif", Font.BOLD, 57));
-				g.drawString(String.valueOf(p.droplet), 1215, 399);
-				g.setFont(new Font("SansSerif", Font.BOLD, 81));
-				g.drawString(p.white + "/" + (cardEffect == 19 ? 9 : 7), 1500, 447);
-				g.setFont(new Font("SansSerif", Font.BOLD, 54));
-				g.drawString(p.flask ? "FULL" : "EMPTY", 1225, 548);
-				g.setFont(new Font("SansSerif", Font.BOLD, 35));
-				g.drawString("BAG: " + p.left.size(), 1496, 543);
+				g.drawString(title, qx + 74, qy + 46);
 
-				Point start = POT_SPACES[Math.max(0, Math.min(p.start(), POT_SPACES.length - 1))];
+				g.setColor(Color.BLACK);
+				g.setFont(new Font("SansSerif", Font.BOLD, 34));
+				g.drawString("" + p.rubies, qx + 76, qy + 132);
+				g.setFont(new Font("SansSerif", Font.BOLD, 26));
+				g.drawString(p.flask ? "FULL" : "EMPTY", qx + 76, qy + 214);
+				g.setFont(new Font("SansSerif", Font.BOLD, 36));
+				g.drawString(p.white + "/" + threshold, qx + 266, qy + 168);
+				g.setFont(new Font("SansSerif", Font.BOLD, 30));
+				g.drawString("" + p.left.size(), qx + 345, qy + 250);
+
+				Point dropPt = spacePoint(i, Math.min(LAST, p.droplet));
 				g.setColor(new Color(35, 113, 222));
-				g.fillOval(start.x - 26, start.y - 26, 52, 52);
+				g.fillOval(dropPt.x - 16, dropPt.y - 16, 32, 32);
 				g.setColor(Color.BLACK);
-				g.setStroke(new BasicStroke(3));
-				g.drawOval(start.x - 26, start.y - 26, 52, 52);
+				g.setStroke(new BasicStroke(2.5f));
+				g.drawOval(dropPt.x - 16, dropPt.y - 16, 32, 32);
 				if (p.rats > 0) {
-					g.setColor(new Color(125, 55, 147));
-					g.fillOval(start.x + 16, start.y - 24, 17, 17);
+					Point ratPt = spacePoint(i, p.start());
+					g.setColor(new Color(145, 55, 175));
+					g.fillOval(ratPt.x - 12, ratPt.y - 12, 24, 24);
+					g.setColor(Color.BLACK);
+					g.drawOval(ratPt.x - 12, ratPt.y - 12, 24, 24);
 				}
 
-				Map<Integer, Integer> seen = new HashMap<>();
-				for (int i = 0; i < p.spaces.size(); i++) {
-					int s = Math.max(0, Math.min(p.spaces.get(i), POT_SPACES.length - 1));
-					Point pt = POT_SPACES[s];
-					int n = seen.getOrDefault(s, 0);
-					seen.put(s, n + 1);
-					int dx = (n % 3) * 10 - 10, dy = (n / 3) * 10 - 10;
-					Chip chip = p.laid.get(i);
+				for (int j = 0; j < p.spaces.size(); j++) {
+					int s = p.spaces.get(j);
+					int n = 0;
+					for (int k = 0; k < j; k++)
+						if (p.spaces.get(k) == s)
+							n++;
+					Point pt = spacePoint(i, s);
+					int dx = n == 0 ? 0 : ((n % 3) - 1) * 6;
+					int dy = n == 0 ? 0 : ((n / 3) - 1) * 6;
+					Chip chip = p.laid.get(j);
 					g.setColor(color(chip.color()));
-					g.fillOval(pt.x - 24 + dx, pt.y - 24 + dy, 48, 48);
+					g.fillOval(pt.x - 16 + dx, pt.y - 16 + dy, 32, 32);
 					g.setColor(Color.BLACK);
-					g.setStroke(new BasicStroke(3));
-					g.drawOval(pt.x - 24 + dx, pt.y - 24 + dy, 48, 48);
-					g.setFont(new Font("SansSerif", Font.BOLD, 22));
-					String v = Integer.toString(chip.value());
-					g.drawString(v, pt.x - g.getFontMetrics().stringWidth(v) / 2 + dx, pt.y + 8 + dy);
-				}
-				g.setColor(Color.BLACK);
-				g.setFont(new Font("SansSerif", Font.BOLD, 24));
-				String bag = bagSummary(p.left);
-				if (bag.length() > 88)
-					bag = bag.substring(0, 88) + "...";
-				g.drawString("Remaining: " + bag, 96, 1016);
-				if (round == 9 && p.turnRevealed && !p.done) {
-					g.setColor(Color.BLACK);
-					g.setFont(new Font("SansSerif", Font.BOLD, 72));
-					g.drawString("NEXT PLAYER", 1194, 744);
+					g.drawOval(pt.x - 16 + dx, pt.y - 16 + dy, 32, 32);
+					g.setFont(new Font("SansSerif", Font.BOLD, 17));
+					String v = "" + chip.value();
+					g.drawString(v, pt.x - g.getFontMetrics().stringWidth(v) / 2 + dx, pt.y + 6 + dy);
 				}
 			}
 			g.dispose();
@@ -549,26 +545,16 @@ public class QuacksGame extends JFrame {
 	}
 
 	class FinalResultsImage extends JPanel {
-		final BufferedImage picture;
-		final JButton playAgain = button("", QuacksGame.this::newGame);
-		final JButton menu = button("", () -> QuacksGame.this.show("menu"));
-		final JButton quit = button("", QuacksGame.this::dispose);
+		final BufferedImage picture = image("final-results.png");
+		final JButton playAgain = button("", QuacksGame.this::newGame),
+				menu = button("", () -> QuacksGame.this.show("menu")), quit = button("", QuacksGame.this::dispose);
 		final Color[] colors = { new Color(246, 48, 48), new Color(0, 144, 255), new Color(255, 218, 35),
 				new Color(0, 231, 109) };
 
 		FinalResultsImage() {
 			setLayout(null);
 			setBackground(Color.BLACK);
-			picture = image("final-results.png");
 			transparent(this, playAgain, menu, quit);
-		}
-
-		int[] fitBounds() {
-			return fit(this, 1920, 1080);
-		}
-
-		Rectangle r(int x, int y, int w, int h) {
-			return hitbox(fitBounds(), 1920, 1080, x, y, w, h);
 		}
 
 		int indexOf(P p) {
@@ -578,27 +564,27 @@ public class QuacksGame extends JFrame {
 			return 0;
 		}
 
-		void disc(Graphics2D g, int x, int y, int diameter, Color col) {
+		void disc(Graphics2D g, int x, int y, int d, Color col) {
 			g.setColor(col);
-			g.fillOval(x - diameter / 2, y - diameter / 2, diameter, diameter);
+			g.fillOval(x - d / 2, y - d / 2, d, d);
 			g.setColor(Color.BLACK);
 			g.setStroke(new BasicStroke(5));
-			g.drawOval(x - diameter / 2, y - diameter / 2, diameter, diameter);
+			g.drawOval(x - d / 2, y - d / 2, d, d);
 		}
 
 		public void doLayout() {
-			playAgain.setBounds(r(1178, 369, 485, 336));
-			menu.setBounds(r(1178, 734, 485, 151));
-			quit.setBounds(r(1178, 897, 485, 148));
+			int[] b = fit(this, 1920, 1080);
+			playAgain.setBounds(hitbox(b, 1920, 1080, 1178, 369, 485, 336));
+			menu.setBounds(hitbox(b, 1920, 1080, 1178, 734, 485, 151));
+			quit.setBounds(hitbox(b, 1920, 1080, 1178, 897, 485, 148));
 		}
 
 		protected void paintComponent(Graphics gg) {
 			super.paintComponent(gg);
-			int[] b = fitBounds();
+			int[] b = fit(this, 1920, 1080);
 			Graphics2D g = (Graphics2D) gg.create();
 			g.translate(b[0], b[1]);
 			g.scale(b[2] / 1920.0, b[3] / 1080.0);
-			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 			g.drawImage(picture, 0, 0, 1920, 1080, null);
 			if (finalOrder.isEmpty()) {
 				g.dispose();
@@ -633,35 +619,37 @@ public class QuacksGame extends JFrame {
 				g.drawString("LAST POT: SPACE " + p.position, 505, y + 15);
 				String score = "" + p.score;
 				g.setFont(new Font("SansSerif", Font.BOLD, 94));
-				int sw = g.getFontMetrics().stringWidth(score);
-				g.drawString(score, 1115 - sw, y + 8);
+				g.drawString(score, 1115 - g.getFontMetrics().stringWidth(score), y + 8);
 			}
 			g.dispose();
 		}
 	}
 
 	class EvaluationImage extends JPanel {
-		final BufferedImage picture;
+		final BufferedImage picture = image("evaluation-background.png");
 		final JButton next = button("", () -> {
-			active = 0;
-			shop();
+			if (round == 9) {
+				for (P p : ps) {
+					p.score += p.coins / 5;
+					p.coins %= 5;
+					p.score += p.rubies / 2;
+					p.rubies %= 2;
+				}
+				gameOver();
+			} else {
+				active = 0;
+				shop();
+			}
 		});
 
 		EvaluationImage() {
 			setLayout(null);
 			setBackground(new Color(143, 99, 65));
-			picture = image("evaluation-background.png");
 			transparent(this, next);
 		}
 
-		int[] fitBounds() {
-			return fit(this, 1920, 1080);
-		}
-
 		public void doLayout() {
-			int[] b = fitBounds();
-			next.setBounds(b[0] + b[2] * 700 / 1920, b[1] + b[3] * 972 / 1080, Math.max(1, b[2] * 520 / 1920),
-					Math.max(1, b[3] * 107 / 1080));
+			next.setBounds(hitbox(fit(this, 1920, 1080), 1920, 1080, 700, 972, 520, 107));
 		}
 
 		void text(Graphics2D g, String value, int x, int y, int size) {
@@ -670,23 +658,13 @@ public class QuacksGame extends JFrame {
 			g.drawString(value, x, y);
 		}
 
-		String shortName(String name) {
-			return name.length() > 17 ? name.substring(0, 16) + "..." : name;
-		}
-
 		protected void paintComponent(Graphics gg) {
 			super.paintComponent(gg);
+			int[] b = fit(this, 1920, 1080);
 			Graphics2D g = (Graphics2D) gg.create();
-			int[] b = fitBounds();
 			g.translate(b[0], b[1]);
 			g.scale(b[2] / 1920.0, b[3] / 1080.0);
-			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-			if (picture != null)
-				g.drawImage(picture, 0, 0, 1920, 1080, null);
-			else {
-				g.setColor(new Color(177, 128, 82));
-				g.fillRect(0, 0, 1920, 1080);
-			}
+			g.drawImage(picture, 0, 0, 1920, 1080, null);
 			text(g, "ROUND " + round + " RESULTS", 85, 140, 82);
 			Color[] colors = { new Color(240, 50, 50), new Color(0, 145, 255), new Color(255, 212, 0),
 					new Color(0, 221, 105) };
@@ -703,9 +681,9 @@ public class QuacksGame extends JFrame {
 				g.setColor(colors[i]);
 				g.fillOval(x, 235, 56, 56);
 				g.setColor(Color.BLACK);
-				g.setStroke(new BasicStroke(4));
 				g.drawOval(x, 235, 56, 56);
-				text(g, shortName(p.name).toUpperCase(), x + 72, 280, 38);
+				String name = p.name.length() > 17 ? p.name.substring(0, 16) + "..." : p.name;
+				text(g, name.toUpperCase(), x + 72, 280, 38);
 				text(g, p.exploded ? "EXPLODED" : "SAFE", x, 362, 37);
 				text(g, "SPACE  " + p.rewardSpace(), x, 420, 33);
 				text(g, "+" + p.roundVP + " POINTS", x, 477, 38);
@@ -724,43 +702,33 @@ public class QuacksGame extends JFrame {
 			g.setColor(new Color(13, 239, 86));
 			g.fillRoundRect(680, 968, 570, 90, 45, 45);
 			g.setColor(Color.BLACK);
-			g.setStroke(new BasicStroke(5));
 			g.drawRoundRect(680, 968, 570, 90, 45, 45);
-			text(g, "GO TO SHOP", 802, 1030, 49);
+			text(g, round == 9 ? "FINAL RESULTS" : "GO TO SHOP", round == 9 ? 735 : 802, 1030, 49);
 			g.dispose();
 		}
 	}
 
 	class ShopImage extends JPanel {
-		final BufferedImage picture;
-		final JButton dropletButton = button("", () -> spendRuby(false));
-		final JButton refillButton = button("", () -> spendRuby(true));
-		final JButton finishButton = button("", QuacksGame.this::nextShop);
+		final BufferedImage picture = image("evaluation-background.png");
+		final JButton dropletButton = button("", () -> spendRuby(false)),
+				refillButton = button("", () -> spendRuby(true)), finishButton = button("", QuacksGame.this::nextShop);
 
 		ShopImage() {
 			setLayout(null);
 			setBackground(new Color(143, 99, 65));
-			picture = image("evaluation-background.png");
 			itemBox.setFont(new Font("SansSerif", Font.BOLD, 25));
 			add(itemBox);
 			buyButton.setText("");
 			transparent(this, buyButton, dropletButton, refillButton, finishButton);
 		}
 
-		int[] fitBounds() {
-			return fit(this, 1920, 1080);
-		}
-
-		Rectangle rect(int x, int y, int w, int h) {
-			return hitbox(fitBounds(), 1920, 1080, x, y, w, h);
-		}
-
 		public void doLayout() {
-			itemBox.setBounds(rect(1090, 590, 660, 70));
-			buyButton.setBounds(rect(1090, 684, 660, 110));
-			dropletButton.setBounds(rect(88, 874, 388, 104));
-			refillButton.setBounds(rect(516, 874, 388, 104));
-			finishButton.setBounds(rect(1025, 875, 725, 130));
+			int[] b = fit(this, 1920, 1080);
+			itemBox.setBounds(hitbox(b, 1920, 1080, 1090, 590, 660, 70));
+			buyButton.setBounds(hitbox(b, 1920, 1080, 1090, 684, 660, 110));
+			dropletButton.setBounds(hitbox(b, 1920, 1080, 88, 874, 388, 104));
+			refillButton.setBounds(hitbox(b, 1920, 1080, 516, 874, 388, 104));
+			finishButton.setBounds(hitbox(b, 1920, 1080, 1025, 875, 725, 130));
 		}
 
 		void label(Graphics2D g, String value, int x, int y, int size) {
@@ -784,24 +752,17 @@ public class QuacksGame extends JFrame {
 			g.setStroke(new BasicStroke(5));
 			g.drawRoundRect(x, y, w, h, 60, 60);
 			g.setFont(new Font("SansSerif", Font.BOLD, fontSize));
-			g.setColor(Color.BLACK);
-			int tw = g.getFontMetrics().stringWidth(title);
-			g.drawString(title, x + (w - tw) / 2, y + (h + g.getFontMetrics().getAscent()) / 2 - 10);
+			g.drawString(title, x + (w - g.getFontMetrics().stringWidth(title)) / 2,
+					y + (h + g.getFontMetrics().getAscent()) / 2 - 10);
 		}
 
 		protected void paintComponent(Graphics gg) {
 			super.paintComponent(gg);
+			int[] b = fit(this, 1920, 1080);
 			Graphics2D g = (Graphics2D) gg.create();
-			int[] b = fitBounds();
 			g.translate(b[0], b[1]);
 			g.scale(b[2] / 1920.0, b[3] / 1080.0);
-			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-			if (picture != null)
-				g.drawImage(picture, 0, 0, 1920, 1080, null);
-			else {
-				g.setColor(new Color(177, 128, 82));
-				g.fillRect(0, 0, 1920, 1080);
-			}
+			g.drawImage(picture, 0, 0, 1920, 1080, null);
 			label(g, "ROUND " + round + "  SHOP", 85, 137, 83);
 			Color[] colors = { new Color(240, 50, 50), new Color(0, 145, 255), new Color(255, 212, 0),
 					new Color(0, 221, 105) };
@@ -814,7 +775,6 @@ public class QuacksGame extends JFrame {
 				g.setColor(colors[i]);
 				g.fillOval(x, 237, 54, 54);
 				g.setColor(Color.BLACK);
-				g.setStroke(new BasicStroke(4));
 				g.drawOval(x, 237, 54, 54);
 				String name = p.name.toUpperCase();
 				if (name.length() > 12)
@@ -831,27 +791,33 @@ public class QuacksGame extends JFrame {
 				label(g, "PLAYER " + (active + 1) + "  BAG", 90, 575, 44);
 				label(g, "PURCHASES  " + p.purchases + " / 2", 90, 628, 34);
 				label(g, "DROPLET  " + p.droplet + "     FLASK  " + (p.flask ? "FULL" : "EMPTY"), 90, 683, 30);
-				Map<String, Integer> counts = new LinkedHashMap<>();
+
+				List<String> keys = new ArrayList<>();
+				List<Integer> counts = new ArrayList<>();
 				for (Chip c : p.bag) {
-					String key = c.toString();
-					int count = counts.containsKey(key) ? counts.get(key) : 0;
-					counts.put(key, count + 1);
+					int idx = keys.indexOf(c.toString());
+					if (idx < 0) {
+						keys.add(c.toString());
+						counts.add(1);
+					} else
+						counts.set(idx, counts.get(idx) + 1);
 				}
 				int line = 0;
-				StringBuilder lineText = new StringBuilder();
-				for (Map.Entry<String, Integer> e : counts.entrySet()) {
-					String token = e.getKey() + " x" + e.getValue() + "    ";
+				String lineText = "";
+				for (int i = 0; i < keys.size(); i++) {
+					String token = keys.get(i) + " x" + counts.get(i) + "    ";
 					if (lineText.length() + token.length() > 43) {
-						label(g, lineText.toString(), 90, 734 + line * 34, 24);
+						label(g, lineText, 90, 734 + line * 34, 24);
 						line++;
-						lineText.setLength(0);
+						lineText = "";
 					}
 					if (line > 2)
 						break;
-					lineText.append(token);
+					lineText += token;
 				}
 				if (line <= 2)
-					label(g, lineText.toString(), 90, 734 + line * 34, 24);
+					label(g, lineText, 90, 734 + line * 34, 24);
+
 				card(g, 1010, 511, 812, 327);
 				label(g, "INGREDIENTS", 1052, 568, 44);
 				Item selected = (Item) itemBox.getSelectedItem();
@@ -870,7 +836,11 @@ public class QuacksGame extends JFrame {
 	final ShopImage shopScreen = new ShopImage();
 	final BrewingImage brewingScreen = new BrewingImage();
 
-	void buildUI() {
+	QuacksGame() {
+		super("Quacks of Quedlinburg");
+		setDefaultCloseOperation(EXIT_ON_CLOSE);
+		setupMarket();
+		cards.setPreferredSize(new Dimension(1280, 720));
 		cards.add(new ImageMenu(), "menu");
 		cards.add(new ImagePlayerSetup(), "setup");
 		cards.add(new RoundStartImage(), "round");
@@ -881,17 +851,10 @@ public class QuacksGame extends JFrame {
 		cards.add(shopScreen, "shop");
 		cards.add(new FinalResultsImage(), "end");
 		add(cards);
-		show("menu");
-	}
-
-	QuacksGame() {
-		super("Quacks of Quedlinburg");
-		setDefaultCloseOperation(EXIT_ON_CLOSE);
-		setSize(1100, 760);
-		setMinimumSize(new Dimension(920, 630));
+		pack();
+		setResizable(false);
 		setLocationRelativeTo(null);
-		setupMarket();
-		buildUI();
+		show("menu");
 	}
 
 	void beginBrewing() {
@@ -904,6 +867,7 @@ public class QuacksGame extends JFrame {
 			Collections.shuffle(p.left, rng);
 		}
 		active = 0;
+		advancingBrew = false;
 		brew();
 	}
 
@@ -915,10 +879,6 @@ public class QuacksGame extends JFrame {
 		round = 1;
 		setupDeck();
 		startRound();
-	}
-
-	int tails(int from, int to) {
-		return ratTails(from, to);
 	}
 
 	void startRound() {
@@ -934,7 +894,7 @@ public class QuacksGame extends JFrame {
 			if (player.score > best)
 				best = player.score;
 		for (P p : ps) {
-			p.rats = round == 1 ? 0 : tails(p.score, best) * (cardEffect == 9 ? 2 : 1);
+			p.rats = round == 1 ? 0 : ratTails(p.score, best) * (cardEffect == 9 ? 2 : 1);
 			p.position = p.start();
 			p.lastPos = p.position;
 			p.white = 0;
@@ -974,13 +934,7 @@ public class QuacksGame extends JFrame {
 		String[] labels = new String[legal.size()];
 		for (int j = 0; j < legal.size(); j++)
 			labels[j] = legal.get(j).name();
-		int i = choose(prompt, labels);
-		return legal.get(Math.max(0, i));
-	}
-
-	void chooseIngredient(P p, int value) {
-		C c = pickColor(p.name + ": choose ingredient value " + value, value == 1);
-		give(p, c, value);
+		return legal.get(Math.max(0, choose(prompt, labels)));
 	}
 
 	void applyStartCard() {
@@ -994,80 +948,120 @@ public class QuacksGame extends JFrame {
 				if (choice == 0)
 					give(p, C.BLACK, 1);
 				else if (choice == 1)
-					chooseIngredient(p, 2);
+					give(p, pickColor(p.name + ": choose ingredient value 2", false), 2);
 				else
 					p.rubies += 3;
 			} else if (cardEffect == 8) {
-				if (choose(p.name + ": choose reward", "4 points", "Remove white 1") == 0)
-					p.score += 4;
-				else if (!p.bag.remove(new Chip(C.WHITE, 1)))
+				if (choose(p.name + ": choose reward", "4 points", "Remove white 1") == 0
+						|| !p.bag.remove(new Chip(C.WHITE, 1)))
 					p.score += 4;
 			}
 		}
 	}
 
-	String bagSummary(List<Chip> chips) {
-		Map<String, Integer> counts = new LinkedHashMap<>();
-		for (Chip chip : chips) {
-			String key = chip.toString();
-			int count = counts.containsKey(key) ? counts.get(key) : 0;
-			counts.put(key, count + 1);
-		}
-		if (counts.isEmpty())
-			return "(empty)";
-		String result = "";
-		for (String name : counts.keySet()) {
-			if (!result.isEmpty())
-				result += ", ";
-			result += name + " x" + counts.get(name);
-		}
-		return result;
+	boolean allBrewersDone() {
+		for (P p : ps)
+			if (p != null && !p.done)
+				return false;
+		return true;
 	}
 
 	void brew() {
-		P p = ps[active];
 		show("brew");
-		brewingScreen.drawB.setEnabled(!advancingBrew && !p.done);
-		brewingScreen.stopB.setEnabled(!advancingBrew && !p.done);
-		brewingScreen.flaskB.setEnabled(!advancingBrew && p.flask && !p.exploded && !p.laid.isEmpty()
-				&& p.laid.get(p.laid.size() - 1).color() == C.WHITE);
+		for (int i = 0; i < N; i++) {
+			P p = ps[i];
+			if (p == null)
+				continue;
+			boolean locked = (round == 9 && p.turnRevealed);
+			brewingScreen.drawB[i].setEnabled(!advancingBrew && !p.done && !locked);
+			brewingScreen.stopB[i].setEnabled(!advancingBrew && !p.done);
+			brewingScreen.flaskB[i].setEnabled(!advancingBrew && p.flask && !p.done && !p.exploded && !p.laid.isEmpty()
+					&& p.laid.get(p.laid.size() - 1).color() == C.WHITE);
+		}
 		brewingScreen.repaint();
 	}
 
-	Chip randomDraw(P p) {
-		return p.left.remove(rng.nextInt(p.left.size()));
-	}
-
-	void draw() {
-		if (advancingBrew)
-			return;
-		P p = ps[active];
-		if (p.done)
-			return;
-		if (round == 9 && p.turnRevealed) {
-			nextBrewer();
-			return;
-		}
-		if (p.left.isEmpty()) {
-			stop();
-			return;
-		}
-		place(p, randomDraw(p));
-		if (round == 9)
-			p.turnRevealed = true;
-		boolean finished = p.exploded || p.position >= LAST || p.left.isEmpty();
-		if (finished) {
-			p.done = true;
+	void checkRoundAdvance() {
+		if (!advancingBrew && allBrewersDone()) {
 			advancingBrew = true;
 			brew();
 			javax.swing.Timer pause = new javax.swing.Timer(700, e -> {
 				advancingBrew = false;
-				nextBrewer();
+				evaluate();
 			});
 			pause.setRepeats(false);
 			pause.start();
 		} else
 			brew();
+	}
+
+	void drawFor(int idx) {
+		if (advancingBrew)
+			return;
+		P p = ps[idx];
+		if (p == null || p.done)
+			return;
+		if (round == 9 && p.turnRevealed) {
+			message(p.name + " already drew this wave. Wait for other active players.");
+			return;
+		}
+		if (p.left.isEmpty()) {
+			stopFor(idx);
+			return;
+		}
+		place(p, p.left.remove(rng.nextInt(p.left.size())));
+		if (p.exploded || p.position >= LAST || p.left.isEmpty())
+			p.done = true;
+		if (round == 9) {
+			p.turnRevealed = true;
+			checkRound9Wave();
+		}
+		checkRoundAdvance();
+	}
+
+	void stopFor(int idx) {
+		if (advancingBrew)
+			return;
+		P p = ps[idx];
+		if (p == null || p.done)
+			return;
+		p.done = true;
+		if (round == 9)
+			checkRound9Wave();
+		checkRoundAdvance();
+	}
+
+	void flaskFor(int idx) {
+		if (advancingBrew)
+			return;
+		P p = ps[idx];
+		if (p == null || !p.flask || p.done || p.laid.isEmpty() || p.exploded) {
+			message("Flask unavailable.");
+			return;
+		}
+		Chip c = p.laid.get(p.laid.size() - 1);
+		if (c.color() != C.WHITE) {
+			message("Only the last white chip can be returned.");
+			return;
+		}
+		p.left.add(c);
+		p.laid.remove(p.laid.size() - 1);
+		p.spaces.remove(p.spaces.size() - 1);
+		p.white -= c.value();
+		p.position = p.spaces.isEmpty() ? p.start() : p.spaces.get(p.spaces.size() - 1);
+		p.flask = false;
+		if (round == 9)
+			p.turnRevealed = false;
+		brew();
+	}
+
+	void checkRound9Wave() {
+		for (P p : ps)
+			if (p != null && !p.done && !p.turnRevealed)
+				return;
+		for (P p : ps)
+			if (p != null && !p.done)
+				p.turnRevealed = false;
 	}
 
 	void place(P p, Chip c) {
@@ -1091,69 +1085,12 @@ public class QuacksGame extends JFrame {
 				p.position = p.spaces.isEmpty() ? p.start() : p.spaces.get(p.spaces.size() - 1);
 			}
 		}
-		if (c.color() == C.BLUE && RUBY.contains(p.position)) {
+		if (c.color() == C.BLUE && isRuby(p.position)) {
 			p.score += c.value();
 			p.brewBonus += c.value();
 		}
 		if (p.white > (cardEffect == 19 ? 9 : 7))
 			p.exploded = true;
-	}
-
-	void flask() {
-		P p = ps[active];
-		if (!p.flask || p.laid.isEmpty() || p.exploded) {
-			message("Flask unavailable.");
-			return;
-		}
-		Chip c = p.laid.get(p.laid.size() - 1);
-		if (c.color() != C.WHITE) {
-			message("Only the last white chip can be returned.");
-			return;
-		}
-		p.left.add(c);
-		p.laid.remove(p.laid.size() - 1);
-		p.spaces.remove(p.spaces.size() - 1);
-		p.white -= c.value();
-		p.position = p.spaces.isEmpty() ? p.start() : p.spaces.get(p.spaces.size() - 1);
-		p.flask = false;
-		brew();
-	}
-
-	void stop() {
-		if (advancingBrew)
-			return;
-		P p = ps[active];
-		p.done = true;
-		nextBrewer();
-	}
-
-	void nextBrewer() {
-		if (round != 9) {
-			if (active < 3) {
-				active++;
-				brew();
-			} else
-				evaluate();
-			return;
-		}
-		for (int offset = 1; offset <= N; offset++) {
-			int candidate = (active + offset) % N;
-			if (!ps[candidate].done) {
-				active = candidate;
-				ps[active].turnRevealed = false;
-				brew();
-				return;
-			}
-		}
-		evaluate();
-	}
-
-	int scored(P p) {
-		return VP[p.rewardSpace()];
-	}
-
-	int budget(P p) {
-		return p.rewardSpace() == LAST ? 35 : p.rewardSpace();
 	}
 
 	void bonusDie(P p) {
@@ -1174,17 +1111,15 @@ public class QuacksGame extends JFrame {
 
 	void evaluate() {
 		int farthest = -1;
-		for (P player : ps) {
+		for (P player : ps)
 			if (!player.exploded && player.rewardSpace() > farthest)
 				farthest = player.rewardSpace();
-		}
 		for (P p : ps)
 			if (!p.exploded && p.rewardSpace() == farthest)
 				bonusDie(p);
 		for (int i = 0; i < N; i++) {
 			P p = ps[i];
-			int n = p.laid.size();
-			for (int j = Math.max(0, n - 2); j < n; j++)
+			for (int j = Math.max(0, p.laid.size() - 2); j < p.laid.size(); j++)
 				if (p.laid.get(j).color() == C.GREEN && p.rubies > 0
 						&& choose(p.name + ": spend one ruby for a droplet move?", "Yes", "No") == 0) {
 					p.rubies--;
@@ -1197,16 +1132,15 @@ public class QuacksGame extends JFrame {
 				if (black > left && black > right)
 					p.rubies++;
 			}
-			if (RUBY.contains(p.rewardSpace()))
+			if (isRuby(p.rewardSpace()))
 				p.rubies += cardEffect == 13 ? 2 : 1;
 			if (cardEffect == 18)
 				p.flask = true;
-			p.roundVP = scored(p);
-			p.coins = budget(p);
+			p.roundVP = VP[p.rewardSpace()];
+			p.coins = p.rewardSpace() == LAST ? 35 : p.rewardSpace();
 			if (p.exploded) {
-				int choice = choose(p.name + " exploded at space " + p.rewardSpace() + ". Choose:",
-						"Take " + p.roundVP + " points", "Take " + p.coins + " shopping coins");
-				if (choice != 1) {
+				if (choose(p.name + " exploded at space " + p.rewardSpace() + ". Choose:",
+						"Take " + p.roundVP + " points", "Take " + p.coins + " shopping coins") != 1) {
 					p.score += p.roundVP;
 					p.coins = 0;
 					p.canShop = false;
@@ -1249,14 +1183,10 @@ public class QuacksGame extends JFrame {
 			give(p, olds.get(idx).color(), news.get(idx));
 	}
 
-	boolean available(Item x) {
-		return (x.color() != C.YELLOW || round >= 2) && (x.color() != C.PURPLE || round >= 3);
-	}
-
 	void shop() {
 		itemBox.removeAllItems();
 		for (Item x : market)
-			if (available(x))
+			if ((x.color() != C.YELLOW || round >= 2) && (x.color() != C.PURPLE || round >= 3))
 				itemBox.addItem(x);
 		shopRefresh();
 		show("shop");
@@ -1275,12 +1205,9 @@ public class QuacksGame extends JFrame {
 	void buy() {
 		P p = ps[active];
 		Item x = (Item) itemBox.getSelectedItem();
-		if (x == null || p.purchases >= 2 || !p.canShop || x.color() == p.bought)
+		if (x == null || p.purchases >= 2 || !p.canShop || x.color() == p.bought || p.coins < x.price())
 			return;
-		int cost = x.price();
-		if (p.coins < cost)
-			return;
-		p.coins -= cost;
+		p.coins -= x.price();
 		p.bag.add(new Chip(x.color(), x.value()));
 		p.bought = x.color();
 		p.purchases++;
@@ -1318,7 +1245,7 @@ public class QuacksGame extends JFrame {
 		} else
 			gameOver();
 	}
- 
+
 	void gameOver() {
 		List<P> order = new ArrayList<>(Arrays.asList(ps));
 		for (int i = 0; i < order.size(); i++) {
@@ -1332,7 +1259,7 @@ public class QuacksGame extends JFrame {
 			order.set(i, order.get(best));
 			order.set(best, temp);
 		}
-		finalOrder = new ArrayList<>(order);
+		finalOrder = order;
 		show("end");
 	}
 
