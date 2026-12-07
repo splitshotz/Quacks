@@ -43,12 +43,19 @@ public class Brewing extends GameScreen {
 		}
 	}
 
-	private int offsetX(int quadrant) {
-		return (quadrant % 2) * 640;
+	// seats go clockwise around the screen, so the pots next to yours are your neighbors
+	private int offsetX(int seat) {
+		if (seat == 1 || seat == 2) {
+			return 640;
+		}
+		return 0;
 	}
 
-	private int offsetY(int quadrant) {
-		return (quadrant / 2) * 321;
+	private int offsetY(int seat) {
+		if (seat >= 2) {
+			return 321;
+		}
+		return 0;
 	}
 
 	protected void updateButtons() {
@@ -100,9 +107,9 @@ public class Brewing extends GameScreen {
 		}
 	}
 
-	private void drawPlayer(Graphics2D g, Player p, int quadrant) {
-		int ox = offsetX(quadrant);
-		int oy = offsetY(quadrant);
+	private void drawPlayer(Graphics2D g, Player p, int seat) {
+		int ox = offsetX(seat);
+		int oy = offsetY(seat);
 		Pot pot = p.getPot();
 
 		g.setFont(Theme.font(24));
