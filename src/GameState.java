@@ -4,7 +4,6 @@ import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Random;
 
-// The master class. Screens ask GameState to change the game.
 public class GameState {
 
 	public static final int LAST_ROUND = 9;
@@ -728,7 +727,6 @@ public class GameState {
 		setScreen("GameOver");
 	}
 
-	// Highest score first. Ties go to whoever got further in their last pot.
 	public ArrayList<Player> getStandings() {
 		ArrayList<Player> order = new ArrayList<>(players);
 		for (int i = 1; i < order.size(); i++) {

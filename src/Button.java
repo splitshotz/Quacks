@@ -1,7 +1,6 @@
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-// A clickable spot on one of our Figma screen images
 public class Button {
 
 	protected int left, right, top, bottom;

@@ -10,7 +10,6 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import javax.swing.JPanel;
 
-// Parent of every screen
 public abstract class GameScreen extends JPanel implements MouseListener, MouseMotionListener {
 
 	public static final int WIDTH = 1280;

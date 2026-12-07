@@ -4,7 +4,6 @@ import java.util.ArrayList;
 
 public class ScoreBoard extends GameScreen {
 
-	// centers of the track squares 1 to 50 in the 1920x1080 picture
 	private static final int[][] TRACK = {
 			{ 303, 1020 }, { 303, 915 }, { 362, 835 }, { 305, 748 }, { 350, 670 },
 			{ 298, 588 }, { 360, 505 }, { 292, 422 }, { 360, 340 }, { 288, 260 }, { 335, 170 },
@@ -16,7 +15,6 @@ public class ScoreBoard extends GameScreen {
 			{ 1180, 1020 }, { 1085, 1020 }, { 988, 1020 }, { 888, 1020 }, { 795, 1020 }, { 700, 1020 },
 			{ 607, 1020 }, { 510, 1020 }, { 405, 1020 } };
 
-	// the 4 squares on the wizard's sign where everyone starts at 0 points
 	private static final int[][] START = { { 488, 768 }, { 618, 762 }, { 495, 885 }, { 625, 885 } };
 
 	private static final int[][] LAMPS = { { 612, 278 }, { 724, 465 }, { 822, 308 }, { 933, 450 }, { 1032, 270 },

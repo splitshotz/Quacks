@@ -67,7 +67,6 @@ public class Shop extends GameScreen {
 			boolean open = game.isUnlocked(color) && game.getSupply().has(color, chipValues.get(i));
 			chipButtons.get(i).setEnabled(open);
 		}
-		// cart slots aren't in buttonList so they don't gray out
 		int bought = game.getShopper().getBought().size();
 		for (int slot = 0; slot < 2; slot++) {
 			int index = slot - bought;

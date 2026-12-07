@@ -10,7 +10,6 @@ public class Bag {
 		this.rand = rand;
 	}
 
-	// swap a random chip to the end, then remove the last one
 	public Chip draw() {
 		if (chips.isEmpty()) {
 			return null;

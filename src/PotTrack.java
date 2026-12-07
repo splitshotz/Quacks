@@ -1,4 +1,3 @@
-// Coins, victory points and rubies printed on each space of the pot (space 53 is the spoon)
 public class PotTrack {
 
 	private static final int[] COINS = {

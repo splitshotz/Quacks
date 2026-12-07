@@ -5,7 +5,6 @@ import java.util.ArrayList;
 
 public class Brewing extends GameScreen {
 
-	// pot space centers (0 to 53) for the top left pot
 	private static final int[][] SPACES = { { 242, 336 }, { 289, 353 }, { 326, 324 }, { 302, 283 }, { 250, 278 },
 			{ 198, 291 }, { 168, 322 }, { 184, 360 }, { 225, 390 }, { 277, 397 }, { 329, 397 }, { 370, 370 },
 			{ 385, 326 }, { 372, 280 }, { 346, 241 }, { 296, 220 }, { 242, 220 }, { 193, 235 }, { 158, 265 },
@@ -43,7 +42,6 @@ public class Brewing extends GameScreen {
 		}
 	}
 
-	// seats go clockwise around the screen, so the pots next to yours are your neighbors
 	private int offsetX(int seat) {
 		if (seat == 1 || seat == 2) {
 			return 640;
