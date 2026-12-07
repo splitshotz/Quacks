@@ -1,16 +1,3 @@
-
-
-
-public class Phase {
-	private String phase;
-	
-	public Phase(String p) {
-		phase = p;
-	}
-	
-	public String getPhase() {
-		return phase;
-		
-	}
-
+public enum Phase {
+	MENU, ROUND_START, BREWING, EVALUATION, SHOP, GAME_OVER
 }

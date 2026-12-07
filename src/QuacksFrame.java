@@ -1,58 +1,46 @@
-
-
-import java.awt.*;
-import java.io.IOException;
-
-import javax.swing.*;
+import java.awt.CardLayout;
+import java.util.HashMap;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
 
 public class QuacksFrame extends JFrame {
 
-	private static final int WIDTH = 1280;
-	private static final int HEIGHT = 750;
-	private CardLayout cardLayout;
-	private JPanel mainPanel;
-	
-	public QuacksFrame(String framename) throws IOException {
-		super(framename);
+	private CardLayout cardLayout = new CardLayout();
+	private JPanel mainPanel = new JPanel(cardLayout);
+	private HashMap<String, GameScreen> screens = new HashMap<>();
+
+	public QuacksFrame(String title, GameState game) {
+		super(title);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setSize(WIDTH, HEIGHT);
 		setResizable(false);
-		
-		cardLayout = new CardLayout();
-		mainPanel = new JPanel(cardLayout);
-		
-		//Add different screens here
-		MainMenu mainMenu = new MainMenu();
-		mainPanel.add(mainMenu, "MainMenu");
-		Shop shop = new Shop();
-		mainPanel.add(shop, "Shop");
-		StartRound startRound = new StartRound();
-		mainPanel.add(startRound, "StartRound");
-		ScoreBoard scoreBoard = new ScoreBoard();
-		mainPanel.add(scoreBoard, "ScoreBoard");
-		Evaluation evaluation = new Evaluation();
-		mainPanel.add(evaluation, "Evaluation");
-		Brewing brewing = new Brewing();
-		mainPanel.add(brewing, "Brewing");
-		GameOver gameOver = new GameOver();
-		mainPanel.add(gameOver, "GameOver");
-		PlayerSetup playerSetup = new PlayerSetup();
-		mainPanel.add(playerSetup, "PlayerSetup");
-		//Main one:
+
+		addScreen("MainMenu", new MainMenu(game));
+		addScreen("PlayerSetup", new PlayerSetup(game));
+		addScreen("StartRound", new StartRound(game));
+		addScreen("Brewing", new Brewing(game));
+		addScreen("ScoreBoard", new ScoreBoard(game));
+		addScreen("Evaluation", new Evaluation(game));
+		addScreen("Shop", new Shop(game));
+		addScreen("GameOver", new GameOver(game));
+
 		add(mainPanel);
+		pack();
+		setLocationRelativeTo(null);
 		setVisible(true);
-		
-		//Starts on main screen
-		cardLayout.show(mainPanel, "MainMenu");
-		
+		setScreen("MainMenu");
 	}
-	
-	//This must be called from GameState, not here!!!
-	public void setScreen(String screenName) {
-		cardLayout.show(mainPanel, screenName);
+
+	private void addScreen(String name, GameScreen screen) {
+		screens.put(name, screen);
+		mainPanel.add(screen, name);
 	}
-	
-	
-	
-	
+
+	// Only GameState should call this
+	public void setScreen(String name) {
+		cardLayout.show(mainPanel, name);
+		GameScreen screen = screens.get(name);
+		screen.onShow();
+		screen.requestFocusInWindow();
+		screen.repaint();
+	}
 }

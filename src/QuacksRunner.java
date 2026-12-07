@@ -1,15 +1,8 @@
-
-import java.io.IOException;
-
 public class QuacksRunner {
-	
-	private static QuacksFrame quacksFrame;
-	
-	public static void main(String[] args) throws IOException {
-		quacksFrame = new QuacksFrame("Quacks of Quedlinburg");
-	}
-	
-	public static QuacksFrame getQFrame() {
-		return quacksFrame;
+
+	public static void main(String[] args) {
+		GameState game = new GameState();
+		QuacksFrame frame = new QuacksFrame("Quacks of Quedlinburg", game);
+		game.setFrame(frame);
 	}
 }
