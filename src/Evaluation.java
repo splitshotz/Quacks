@@ -9,13 +9,12 @@ public class Evaluation extends GameScreen {
 	private static final int CARD_TOP = 180;
 	private static final int[] TAB_LEFT = { 27, 274, 520, 767 };
 
-	private Button helpButton = new Button(1193, 1262, 5, 74);
+	private CircleButton helpButton = new CircleButton(1227, 39, 35);
 	private Button rollButton = new Button(467, 619, 600, 665);
 	private Button shopButton = new Button(664, 1256, 571, 695);
 	private Button[] pointsButtons = new Button[4];
 	private Button[] coinsButtons = new Button[4];
 
-	// the picture has a normal card and an exploded card, so we copy whichever one each player needs
 	private BufferedImage normalCard;
 	private BufferedImage explodedCard;
 	private ArrayList<Player> order = new ArrayList<>();
@@ -36,7 +35,6 @@ public class Evaluation extends GameScreen {
 		}
 	}
 
-	// cards go left to right in turn order, starting with this round's start player
 	public void onShow() {
 		order.clear();
 		for (Player p : game.turnOrder()) {

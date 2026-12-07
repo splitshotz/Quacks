@@ -1,8 +1,7 @@
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-// A clickable area on top of one of our Figma screen images. The button itself is already in the picture,
-// so this only remembers where it is. When it's turned off we gray it out.
+// A clickable spot on one of our Figma screen images
 public class Button {
 
 	protected int left, right, top, bottom;
@@ -40,7 +39,6 @@ public class Button {
 		return enabled;
 	}
 
-	// square-ish buttons like the shop books need a smaller corner than the pill buttons
 	public void setCorner(int corner) {
 		this.corner = corner;
 	}

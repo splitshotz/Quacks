@@ -8,7 +8,6 @@ public class BonusDie {
 	public static final int RUBY = 4;
 	public static final int PUMPKIN = 5;
 
-	// faces 0 and 1 are both worth one point
 	private static final String[] NAMES = { "+1 POINT", "+1 POINT", "+2 POINTS", "MOVE DROPLET", "+1 RUBY", "PUMPKIN" };
 
 	private Random rand;

@@ -1,5 +1,3 @@
-// The 24 Fortune Teller cards. Purple cards happen right away at the start of the round,
-// blue cards change the rules for the whole round. GameState does what each card says.
 public enum FortuneCard {
 	A_GOOD_START("A Good Start", "Use your rat tails OR trade 1-3 of them for that many rubies.", false),
 	OPPORTUNE_MOMENT("An Opportune Moment", "Draw 4 chips. Trade 1 for the next bigger chip of its color. If you can't, take a Green 1.", false),

@@ -1,4 +1,3 @@
-// 3-4 player book: more black chips than a neighbor moves your droplet, beating both also gives a ruby
 public class HawkmothBook extends IngredientBook {
 
 	public HawkmothBook() {

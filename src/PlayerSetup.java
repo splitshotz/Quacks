@@ -1,4 +1,3 @@
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
@@ -8,16 +7,13 @@ public class PlayerSetup extends GameScreen implements KeyListener {
 
 	private static final int MAX_NAME = 12;
 	private static final int[] ROW_Y = { 228, 311, 394, 477 };
-	private static final int[] DOT_X = { 810, 880, 950, 1020 };
 
-	private Button helpButton = new Button(1193, 1262, 5, 74);
+	private CircleButton helpButton = new CircleButton(1227, 39, 35);
 	private Button backButton = new Button(174, 412, 620, 699);
 	private Button startButton = new Button(867, 1105, 620, 699);
 	private Button[] nameFields = new Button[4];
-	private CircleButton[][] colorDots = new CircleButton[4][4];
 
 	private String[] names = { "", "", "", "" };
-	private PlayerColor[] colors = { PlayerColor.RED, PlayerColor.BLUE, PlayerColor.YELLOW, PlayerColor.GREEN };
 	private int typingIn = 0;
 
 	public PlayerSetup(GameState game) {
@@ -28,10 +24,6 @@ public class PlayerSetup extends GameScreen implements KeyListener {
 		for (int row = 0; row < 4; row++) {
 			nameFields[row] = new Button(284, 755, ROW_Y[row] - 26, ROW_Y[row] + 25);
 			buttonList.add(nameFields[row]);
-			for (int c = 0; c < 4; c++) {
-				colorDots[row][c] = new CircleButton(DOT_X[c], ROW_Y[row], 20);
-				buttonList.add(colorDots[row][c]);
-			}
 		}
 		setFocusable(true);
 		setFocusTraversalKeysEnabled(false);
@@ -41,8 +33,6 @@ public class PlayerSetup extends GameScreen implements KeyListener {
 	protected void drawScreen(Graphics2D g) {
 		for (int row = 0; row < 4; row++) {
 			int y = ROW_Y[row];
-			ChipPainter.drawDrop(g, colors[row], 198, y - 33, 67);
-
 			if (names[row].isEmpty()) {
 				g.setColor(Theme.GRAY);
 				g.setFont(Theme.font(24));
@@ -55,16 +45,6 @@ public class PlayerSetup extends GameScreen implements KeyListener {
 				int caretX = 298 + (names[row].isEmpty() ? 0 : g.getFontMetrics().stringWidth(names[row]) + 2);
 				g.setColor(Color.BLACK);
 				g.fillRect(caretX, y - 14, 3, 28);
-			}
-
-			for (int c = 0; c < 4; c++) {
-				CircleButton dot = colorDots[row][c];
-				if (colors[row].ordinal() == c) {
-					g.setColor(Color.BLACK);
-					g.setStroke(new BasicStroke(4));
-					g.drawOval(dot.getLeft() - 4, dot.getTop() - 4, dot.getWidth() + 8, dot.getHeight() + 8);
-					g.setStroke(new BasicStroke(1));
-				}
 			}
 		}
 	}
@@ -84,22 +64,7 @@ public class PlayerSetup extends GameScreen implements KeyListener {
 			if (nameFields[row].wasClicked(x, y)) {
 				typingIn = row;
 			}
-			for (int c = 0; c < 4; c++) {
-				if (colorDots[row][c].wasClicked(x, y)) {
-					pickColor(row, PlayerColor.values()[c]);
-				}
-			}
 		}
-	}
-
-	// every player needs their own color, so if someone else had it they get ours
-	private void pickColor(int row, PlayerColor color) {
-		for (int other = 0; other < 4; other++) {
-			if (colors[other] == color) {
-				colors[other] = colors[row];
-			}
-		}
-		colors[row] = color;
 	}
 
 	private void tryToStart() {
@@ -119,7 +84,7 @@ public class PlayerSetup extends GameScreen implements KeyListener {
 		for (int i = 0; i < 4; i++) {
 			trimmed[i] = names[i].trim();
 		}
-		game.setupGame(trimmed, colors.clone());
+		game.setupGame(trimmed, PlayerColor.values());
 	}
 
 	public void keyPressed(KeyEvent e) {

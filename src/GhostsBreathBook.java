@@ -1,8 +1,5 @@
 import java.util.ArrayList;
 
-// Set 4: purple chips let you trade a chip in your pot for a bigger one of the same color
-//   1 purple: a 1-chip for a 2-chip, 2 purple: a 2-chip for a 4-chip, 3 or more: a 1-chip for a 4-chip
-// You can always use a lower action instead.
 public class GhostsBreathBook extends IngredientBook {
 
 	private static final ChipColor[] TRADEABLE = { ChipColor.GREEN, ChipColor.BLUE, ChipColor.RED, ChipColor.YELLOW };

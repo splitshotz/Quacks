@@ -3,10 +3,9 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 
-// All four pots at once. Each player's quadrant matches the color they picked during setup.
 public class Brewing extends GameScreen {
 
-	// Center of each pot space (0 to 53) for the top left pot, measured on the 1920x1080 picture
+	// pot space centers (0 to 53) for the top left pot
 	private static final int[][] SPACES = { { 242, 336 }, { 289, 353 }, { 326, 324 }, { 302, 283 }, { 250, 278 },
 			{ 198, 291 }, { 168, 322 }, { 184, 360 }, { 225, 390 }, { 277, 397 }, { 329, 397 }, { 370, 370 },
 			{ 385, 326 }, { 372, 280 }, { 346, 241 }, { 296, 220 }, { 242, 220 }, { 193, 235 }, { 158, 265 },
@@ -16,7 +15,7 @@ public class Brewing extends GameScreen {
 			{ 61, 327 }, { 70, 373 }, { 88, 415 }, { 120, 451 }, { 156, 477 }, { 208, 493 }, { 260, 503 },
 			{ 311, 501 }, { 359, 485 }, { 402, 468 }, { 434, 428 }, { 464, 390 }, { 480, 342 }, { 476, 271 } };
 
-	private Button helpButton = new Button(1193, 1262, 5, 74);
+	private CircleButton helpButton = new CircleButton(1227, 39, 35);
 	private Button scoresButton = new Button(980, 1172, 12, 67);
 	private Button doneButton = new Button(767, 959, 12, 67);
 
@@ -78,22 +77,26 @@ public class Brewing extends GameScreen {
 		g.setColor(Color.WHITE);
 		g.drawString("ROUND " + round, 20, 50);
 
-		String info;
+		g.setColor(Color.BLACK);
+		g.fillRoundRect(189, 11, 562, 58, 20, 20);
+		g.setColor(Theme.CREAM);
+		g.fillRoundRect(185, 7, 562, 58, 20, 20);
+
+		String info = "";
 		if (round == GameState.LAST_ROUND) {
 			info = "Last round: one chip at a time";
 		} else if (game.getCard() != null && game.getCard().isBlue()) {
 			info = game.getCard().getTitle() + ": " + game.getCard().getText();
-		} else {
-			info = "Click your yellow card to see your bag";
 		}
-		ArrayList<String> lines = Theme.wrap(g, info, 560, 15);
-		int y = 30;
-		for (int i = 0; i < lines.size() && i < 3; i++) {
-			g.setColor(Color.BLACK);
-			g.drawString(lines.get(i), 191, y + 1);
-			g.setColor(Color.WHITE);
-			g.drawString(lines.get(i), 190, y);
-			y += 18;
+		g.setColor(Color.BLACK);
+		Theme.text(g, "Click a yellow box to see that bag", 197, info.isEmpty() ? 42 : 29, 15);
+
+		g.setColor(Theme.RED);
+		ArrayList<String> lines = Theme.wrap(g, info, 540, 13);
+		int y = 46;
+		for (int i = 0; i < lines.size() && i < 2; i++) {
+			g.drawString(lines.get(i), 197, y);
+			y += 15;
 		}
 	}
 
@@ -127,7 +130,6 @@ public class Brewing extends GameScreen {
 	private void drawPot(Graphics2D g, Player p, int ox, int oy) {
 		Pot pot = p.getPot();
 
-		// the rat stone sits in its bowl next to the pot when there are no rat tails this round
 		int bowlX = 335 + ox;
 		int bowlY = 98 + oy;
 		g.setColor(new Color(120, 75, 35));
@@ -173,7 +175,6 @@ public class Brewing extends GameScreen {
 		Theme.centered(g, "R", x, y + 5, 13);
 	}
 
-	// When a player can't draw anymore, their Draw button shows why
 	private void drawStatus(Graphics2D g, Player p, int ox, int oy) {
 		String status = null;
 		Color color = Theme.LIGHT_GRAY;

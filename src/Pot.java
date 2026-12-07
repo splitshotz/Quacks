@@ -2,7 +2,6 @@ import java.util.ArrayList;
 
 public class Pot {
 
-	// Chips stop on space 52. Scoring past it means the spoon, space 53.
 	public static final int LAST_SPACE = 52;
 	public static final int SPOON = 53;
 
@@ -41,7 +40,6 @@ public class Pot {
 		rats = 0;
 	}
 
-	// puts the chips back but leaves the droplet and rat where they are
 	public void returnChips(Bag bag) {
 		bag.addAll(chips);
 		chips.clear();

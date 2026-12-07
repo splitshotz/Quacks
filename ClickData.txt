@@ -12,26 +12,6 @@ PlayerSetup Name2Field: topLeft: 284,286   bottomRight: 755,336
 PlayerSetup Name3Field: topLeft: 284,369   bottomRight: 755,419
 PlayerSetup Name4Field: topLeft: 284,452   bottomRight: 755,503
 
-PlayerSetup Red1: topLeft: 790,208   bottomRight: 829,247
-PlayerSetup Blue1: topLeft: 860,208   bottomRight: 899,247
-PlayerSetup Yellow1: topLeft: 930,208   bottomRight: 969,247
-PlayerSetup Green1: topLeft: 1000,208   bottomRight: 1039,247
-
-PlayerSetup Red2: topLeft: 790,292   bottomRight: 829,331
-PlayerSetup Blue2: topLeft: 860,292   bottomRight: 899,331
-PlayerSetup Yellow2: topLeft: 930,292   bottomRight: 969,331
-PlayerSetup Green2: topLeft: 1000,292   bottomRight: 1039,331
-
-PlayerSetup Red3: topLeft: 790,375   bottomRight: 829,414
-PlayerSetup Blue3: topLeft: 860,375   bottomRight: 899,414
-PlayerSetup Yellow3: topLeft: 930,375   bottomRight: 969,414
-PlayerSetup Green3: topLeft: 1000,375   bottomRight: 1039,414
-
-PlayerSetup Red4: topLeft: 790,458   bottomRight: 829,497
-PlayerSetup Blue4: topLeft: 860,458   bottomRight: 899,497
-PlayerSetup Yellow4: topLeft: 930,458   bottomRight: 969,497
-PlayerSetup Green4: topLeft: 1000,458   bottomRight: 1039,497
-
 
 StartRound HelpButton: topLeft: 1193,5   bottomRight: 1262,74
 

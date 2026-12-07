@@ -36,7 +36,6 @@ public class QuacksFrame extends JFrame {
 		mainPanel.add(screen, name);
 	}
 
-	// Only GameState should call this
 	public void setScreen(String name) {
 		cardLayout.show(mainPanel, name);
 		GameScreen screen = screens.get(name);

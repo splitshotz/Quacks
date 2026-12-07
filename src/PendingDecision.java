@@ -1,7 +1,5 @@
 import java.util.ArrayList;
 
-// A choice a player has to make before the game can keep going.
-// The screen shows it as a pop-up, then calls GameState.resolveDecision with the option they picked.
 public class PendingDecision {
 
 	public static final int NOTICE = 0;
@@ -25,8 +23,6 @@ public class PendingDecision {
 	private String message;
 	private ArrayList<String> options = new ArrayList<>();
 
-	// Chip choices line up with the first options: chips.get(i) is traded or taken for option i,
-	// and upgrades.get(i) is what it turns into (only used for trades)
 	private ArrayList<Chip> chips = new ArrayList<>();
 	private ArrayList<Chip> upgrades = new ArrayList<>();
 

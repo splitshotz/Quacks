@@ -1,4 +1,3 @@
-// Set 4: the 1st, 2nd and 3rd yellow chip move 1, 2 and 3 extra spaces
 public class MandrakeBook extends IngredientBook {
 
 	public MandrakeBook() {

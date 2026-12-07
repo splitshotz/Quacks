@@ -14,7 +14,7 @@ public class Shop extends GameScreen {
 	private static final int[] VALUE_OFFSET = { 13, 71, 130 };
 	private static final int[] VALUES = { 1, 2, 4 };
 
-	private Button helpButton = new Button(1193, 1262, 5, 74);
+	private CircleButton helpButton = new CircleButton(1227, 39, 35);
 	private Button buyButton = new Button(860, 1232, 467, 523);
 	private Button clearButton = new Button(27, 399, 613, 699);
 	private Button doneButton = new Button(840, 1252, 614, 699);
@@ -22,7 +22,6 @@ public class Shop extends GameScreen {
 	private Button flaskButton = new Button(639, 797, 477, 519);
 	private Button[] cartSlots = { new Button(860, 1232, 187, 286), new Button(860, 1232, 300, 399) };
 
-	// one button for every chip you can buy, with the color and value it buys
 	private ArrayList<Button> chipButtons = new ArrayList<>();
 	private ArrayList<ChipColor> chipColors = new ArrayList<>();
 	private ArrayList<Integer> chipValues = new ArrayList<>();
@@ -39,7 +38,6 @@ public class Shop extends GameScreen {
 		for (int i = 0; i < CARD_COLORS.length; i++) {
 			int left = CARD_LEFT[i];
 			int top = CARD_TOP[i];
-			// pumpkin, ghost and hawkmoth only come in one size, so the whole card is the button
 			if (CARD_COLORS[i] == ChipColor.ORANGE || CARD_COLORS[i] == ChipColor.PURPLE || CARD_COLORS[i] == ChipColor.BLACK) {
 				Button card = new Button(left, left + CARD_WIDTH, top, top + CARD_HEIGHT);
 				card.setCorner(0);
@@ -69,8 +67,7 @@ public class Shop extends GameScreen {
 			boolean open = game.isUnlocked(color) && game.getSupply().has(color, chipValues.get(i));
 			chipButtons.get(i).setEnabled(open);
 		}
-		// the cart slots aren't in buttonList because they shouldn't gray out, but only the
-		// chips that are still in the cart (not ones already bought) can be clicked off
+		// cart slots aren't in buttonList so they don't gray out
 		int bought = game.getShopper().getBought().size();
 		for (int slot = 0; slot < 2; slot++) {
 			int index = slot - bought;
@@ -95,7 +92,6 @@ public class Shop extends GameScreen {
 		Theme.rightAligned(g, "" + p.getCoins(), 750, 74, 34);
 		Theme.text(g, "" + p.getRubies(), 1010, 75, 38);
 
-		// the spider card has a green border baked into the picture, so cover it up first
 		g.setColor(Theme.YELLOW);
 		g.setStroke(new BasicStroke(9));
 		g.drawRect(631, 121, 177, 191);
@@ -158,7 +154,6 @@ public class Shop extends GameScreen {
 		}
 	}
 
-	// The picture shows the ghost card locked, so from round 3 on we draw it open like the others
 	private void drawGhostCard(Graphics2D g, int left, int top) {
 		g.setColor(Theme.YELLOW);
 		g.fillRect(left, top, CARD_WIDTH, CARD_HEIGHT);

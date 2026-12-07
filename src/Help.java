@@ -1,6 +1,5 @@
 import java.awt.Graphics2D;
 
-// The tutorial. Everything on it is part of the picture, so it only needs the back button.
 public class Help extends GameScreen {
 
 	private Button backButton = new Button(866, 1092, 626, 699);

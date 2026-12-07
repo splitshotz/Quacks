@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import javax.imageio.ImageIO;
 
-// Colors, fonts and the drawing helpers every screen uses, so the whole game looks like the Figma mockups
 public class Theme {
 
 	public static final Color YELLOW = new Color(242, 205, 55);
@@ -26,7 +25,6 @@ public class Theme {
 	private static HashMap<Integer, Font> fonts = new HashMap<>();
 	private static Font bungee;
 
-	// Every screen image is 1920x1080, so we shrink it once to the 1280x720 window
 	public static BufferedImage image(String name) {
 		if (!images.containsKey(name)) {
 			try {
@@ -44,7 +42,6 @@ public class Theme {
 		return images.get(name);
 	}
 
-	// Bungee is the font we used in Figma. If it can't load for some reason we fall back to a normal bold font.
 	public static Font font(int size) {
 		if (bungee == null) {
 			try {
@@ -94,7 +91,6 @@ public class Theme {
 		g.drawString(s, centerX - g.getFontMetrics().stringWidth(s) / 2, y);
 	}
 
-	// Shrinks the font until the text fits in maxWidth
 	public static void fitted(Graphics2D g, String s, int x, int y, int size, int maxWidth) {
 		int fontSize = size;
 		g.setFont(font(fontSize));
@@ -130,7 +126,6 @@ public class Theme {
 		return lines;
 	}
 
-	// The rounded buttons from Figma: a black shadow a few pixels down and right, then the button on top
 	public static void pill(Graphics2D g, int x, int y, int w, int h, Color color, String label, int size) {
 		g.setColor(Color.BLACK);
 		g.fillRoundRect(x + 4, y + 4, w, h, h, h);

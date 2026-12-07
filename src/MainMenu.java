@@ -4,7 +4,7 @@ public class MainMenu extends GameScreen {
 
 	private Button playButton = new Button(167, 394, 590, 680);
 	private Button exitButton = new Button(910, 1138, 590, 680);
-	private Button helpButton = new Button(12, 86, 8, 80);
+	private CircleButton helpButton = new CircleButton(49, 44, 37);
 
 	public MainMenu(GameState game) {
 		super(game, "TitleScreen.png");

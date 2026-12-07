@@ -1,4 +1,3 @@
-// A round button, like the color dots on the setup screen. Only clicks inside the circle count.
 public class CircleButton extends Button {
 
 	private int centerX, centerY, radius;

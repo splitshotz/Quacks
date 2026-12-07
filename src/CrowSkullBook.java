@@ -1,4 +1,3 @@
-// Set 4: a blue chip on a ruby space is worth 1, 2 or 4 points right away
 public class CrowSkullBook extends IngredientBook {
 
 	public CrowSkullBook() {

@@ -4,13 +4,11 @@ import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Random;
 
-// The master class. Screens never change the game themselves, they ask GameState to do it
-// and then read its getters to know what to draw.
+// The master class. Screens ask GameState to change the game.
 public class GameState {
 
 	public static final int LAST_ROUND = 9;
 
-	// evaluation steps, in the same order as the tabs on the evaluation screen
 	public static final int BONUS_DIE = 0;
 	public static final int CHIP_ACTIONS = 1;
 	public static final int RUBIES = 2;
@@ -144,7 +142,6 @@ public class GameState {
 		}
 	}
 
-	// Purple cards happen right away, before anyone starts brewing
 	private void playCard() {
 		String title = card.getTitle();
 		switch (card) {
@@ -423,8 +420,6 @@ public class GameState {
 		}
 	}
 
-	// In the last round everyone reveals one chip at a time.
-	// Once every player still brewing has revealed, the next chip can be drawn.
 	private void checkStirWave() {
 		for (Player p : players) {
 			if (!p.isDone() && !p.hasRevealed()) {
@@ -567,7 +562,6 @@ public class GameState {
 		scorePoints();
 	}
 
-	// Safe pots get points and coins. Exploded pots have to pick one on the evaluation screen.
 	private void scorePoints() {
 		evalStep = POINTS;
 		for (Player p : players) {
@@ -625,7 +619,6 @@ public class GameState {
 		return players.get((startPlayer + shopTurn) % players.size());
 	}
 
-	// returns why the chip can't be added, or null if it worked
 	public String addToCart(ChipColor color, int value) {
 		Player p = getShopper();
 		IngredientBook book = books.get(color);
@@ -724,7 +717,6 @@ public class GameState {
 		startTurn();
 	}
 
-	// On the last turn every 5 coins and every 2 rubies is worth 1 point
 	private void endGame() {
 		for (Player p : players) {
 			p.addScore(p.getCoins() / 5 + p.getRubies() / 2);
@@ -902,7 +894,6 @@ public class GameState {
 		}
 	}
 
-	// Takes a chip from the supply and puts it in the player's bag, if its book is open and there are any left
 	public boolean give(Player p, ChipColor color, int value) {
 		if (!canGive(color, value)) {
 			return false;
@@ -932,7 +923,6 @@ public class GameState {
 		return new TurnOrder(players, startPlayer);
 	}
 
-	// players sit in setup order, going clockwise
 	public Player getLeftOf(Player p) {
 		return players.get((players.indexOf(p) + 1) % players.size());
 	}

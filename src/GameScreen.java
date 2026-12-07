@@ -10,8 +10,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import javax.swing.JPanel;
 
-// Parent of every screen. Draws the Figma image, the buttons and any pop-up,
-// and sends clicks to the screen unless a pop-up is open.
+// Parent of every screen
 public abstract class GameScreen extends JPanel implements MouseListener, MouseMotionListener {
 
 	public static final int WIDTH = 1280;
@@ -37,14 +36,12 @@ public abstract class GameScreen extends JPanel implements MouseListener, MouseM
 
 	protected abstract void clicked(int x, int y);
 
-	// screens turn their buttons on and off here, based on the game state
 	protected void updateButtons() {
 	}
 
 	public void onShow() {
 	}
 
-	// the help screen turns this off so choices wait until you go back
 	protected boolean showsDecisions() {
 		return true;
 	}

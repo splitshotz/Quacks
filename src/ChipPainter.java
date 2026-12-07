@@ -3,7 +3,6 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
-// Draws chips and player drops the same way on every screen
 public class ChipPainter {
 
 	private static BufferedImage[] drops;
@@ -21,7 +20,6 @@ public class ChipPainter {
 		Theme.centered(g, "" + chip.getValue(), centerX, centerY + radius / 2, radius + 2);
 	}
 
-	// The colored drop icons are cut out of the player setup art so they match the Figma screens
 	public static void drawDrop(Graphics2D g, PlayerColor color, int x, int y, int size) {
 		if (drops == null) {
 			BufferedImage setup = Theme.image("playerSetup.png");
@@ -34,7 +32,6 @@ public class ChipPainter {
 		g.drawImage(drops[color.ordinal()], x, y, size, size, null);
 	}
 
-	// The icons sit on the yellow setup background, so we make every yellow background pixel see-through
 	private static BufferedImage cutOut(BufferedImage icon) {
 		BufferedImage result = new BufferedImage(icon.getWidth(), icon.getHeight(), BufferedImage.TYPE_INT_ARGB);
 		Color background = Theme.YELLOW;

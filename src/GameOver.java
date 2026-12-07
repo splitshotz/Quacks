@@ -51,7 +51,6 @@ public class GameOver extends GameScreen {
 		for (int i = 0; i < standings.size(); i++) {
 			Player p = standings.get(i);
 			Player above = i > 0 ? standings.get(i - 1) : null;
-			// players who tied on points and on their last pot share a place
 			if (above != null && (above.getScore() != p.getScore() || above.getScoringSpace() != p.getScoringSpace())) {
 				place = i;
 			}

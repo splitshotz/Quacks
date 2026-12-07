@@ -1,6 +1,5 @@
 import java.util.ArrayList;
 
-// Set 4: for each green chip on the last or next to last spot, you may pay 1 ruby to move your droplet
 public class GardenSpiderBook extends IngredientBook {
 
 	public GardenSpiderBook() {

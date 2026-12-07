@@ -7,11 +7,10 @@ public class StartRound extends GameScreen {
 	private static final ChipColor[] BOOK_ORDER = { ChipColor.ORANGE, ChipColor.BLACK, ChipColor.BLUE, ChipColor.RED,
 			ChipColor.GREEN, ChipColor.YELLOW, ChipColor.PURPLE };
 
-	// spots next to the drop icons that are already in the picture, in RED, BLUE, YELLOW, GREEN order
 	private static final int[] SCORE_X = { 98, 278, 458, 638 };
 	private static final int[][] RAT_SPOTS = { { 1085, 500 }, { 858, 500 }, { 858, 560 }, { 1085, 560 } };
 
-	private Button helpButton = new Button(1193, 1262, 5, 74);
+	private CircleButton helpButton = new CircleButton(1227, 39, 35);
 	private Button brewButton = new Button(774, 1252, 617, 699);
 
 	public StartRound(GameState game) {

@@ -11,7 +11,6 @@ public class Player {
 	private int rubies = 1;
 	private boolean flaskFull = true;
 
-	// reset every round
 	private boolean stopped;
 	private boolean exploded;
 	private boolean revealed;

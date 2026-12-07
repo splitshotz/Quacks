@@ -13,7 +13,6 @@ public class FortuneDeck {
 		}
 	}
 
-	// same idea as the bag: swap a random card to the end and take it off
 	public FortuneCard draw() {
 		int pick = rand.nextInt(cards.size());
 		int last = cards.size() - 1;

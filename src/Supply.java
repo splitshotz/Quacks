@@ -1,4 +1,3 @@
-// The chips left in the box. Counts come from the rulebook contents page.
 public class Supply {
 
 	private int[][] counts = new int[ChipColor.values().length][5];
@@ -14,7 +13,6 @@ public class Supply {
 		set(ChipColor.BLACK, 18, 0, 0);
 	}
 
-	// white chips come in 1, 2 and 3, everything else in 1, 2 and 4
 	private void set(ChipColor color, int ones, int twos, int bigs) {
 		counts[color.ordinal()][1] = ones;
 		counts[color.ordinal()][2] = twos;

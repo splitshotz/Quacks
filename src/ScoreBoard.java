@@ -4,10 +4,9 @@ import java.util.ArrayList;
 
 public class ScoreBoard extends GameScreen {
 
-	// Center of every square on the scoring track (0 to 50) in the full size 1920x1080 picture.
-	// The round start screen shows the same board smaller, so both screens use these.
+	// centers of the track squares 1 to 50 in the 1920x1080 picture
 	private static final int[][] TRACK = {
-			{ 215, 930 }, { 303, 1020 }, { 303, 915 }, { 362, 835 }, { 305, 748 }, { 350, 670 },
+			{ 303, 1020 }, { 303, 915 }, { 362, 835 }, { 305, 748 }, { 350, 670 },
 			{ 298, 588 }, { 360, 505 }, { 292, 422 }, { 360, 340 }, { 288, 260 }, { 335, 170 },
 			{ 290, 80 }, { 390, 80 }, { 490, 80 }, { 595, 80 }, { 690, 80 }, { 783, 80 }, { 880, 80 },
 			{ 982, 80 }, { 1078, 80 }, { 1175, 80 }, { 1268, 80 }, { 1362, 80 }, { 1460, 80 },
@@ -17,7 +16,9 @@ public class ScoreBoard extends GameScreen {
 			{ 1180, 1020 }, { 1085, 1020 }, { 988, 1020 }, { 888, 1020 }, { 795, 1020 }, { 700, 1020 },
 			{ 607, 1020 }, { 510, 1020 }, { 405, 1020 } };
 
-	// where the candle flame of each round's lamp is, rounds 1 to 9
+	// the 4 squares on the wizard's sign where everyone starts at 0 points
+	private static final int[][] START = { { 488, 768 }, { 618, 762 }, { 495, 885 }, { 625, 885 } };
+
 	private static final int[][] LAMPS = { { 612, 278 }, { 724, 465 }, { 822, 308 }, { 933, 450 }, { 1032, 270 },
 			{ 1132, 480 }, { 1237, 270 }, { 1332, 450 }, { 1443, 338 } };
 
@@ -48,8 +49,6 @@ public class ScoreBoard extends GameScreen {
 		}
 	}
 
-	// Draws the flame on this round's lamp and everyone's marker on the track.
-	// scale and the offsets move the 1920x1080 positions to wherever the board is on screen.
 	public static void drawBoard(Graphics2D g, GameState game, double scale, int offsetX, int offsetY, int markerSize) {
 		int round = Math.max(1, Math.min(game.getRound(), GameState.LAST_ROUND));
 		int fx = (int) (LAMPS[round - 1][0] * scale) + offsetX;
@@ -59,15 +58,21 @@ public class ScoreBoard extends GameScreen {
 		ArrayList<Player> players = game.getPlayers();
 		for (int i = 0; i < players.size(); i++) {
 			Player p = players.get(i);
-			int square = p.getScore();
-			while (square > 50) {
-				square -= 50;
+			int x;
+			int y;
+			if (p.getScore() == 0) {
+				x = START[i][0];
+				y = START[i][1];
+			} else {
+				int square = p.getScore();
+				while (square > 50) {
+					square -= 50;
+				}
+				x = TRACK[square - 1][0] + (i % 2 == 0 ? -1 : 1) * 25;
+				y = TRACK[square - 1][1] + (i < 2 ? -1 : 1) * 25;
 			}
-			// each color sits in its own corner of the square so nobody gets covered up
-			int dx = (i % 2 == 0 ? -1 : 1) * markerSize * 2 / 5;
-			int dy = (i < 2 ? -1 : 1) * markerSize * 2 / 5;
-			int x = (int) (TRACK[square][0] * scale) + offsetX + dx;
-			int y = (int) (TRACK[square][1] * scale) + offsetY + dy;
+			x = (int) (x * scale) + offsetX;
+			y = (int) (y * scale) + offsetY;
 			g.setColor(new Color(0, 0, 0, 120));
 			g.fillOval(x - markerSize / 2 + 2, y - markerSize / 2 + 3, markerSize, markerSize);
 			ChipPainter.drawDrop(g, p.getColor(), x - markerSize / 2, y - markerSize / 2, markerSize);

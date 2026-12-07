@@ -2,7 +2,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-// Lets GameState write "for (Player p : turnOrder())" and go clockwise starting with the start player
 public class TurnOrder implements Iterable<Player> {
 
 	private ArrayList<Player> players;

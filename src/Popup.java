@@ -3,7 +3,6 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 
-// The choice pop-up from the mockups. It covers the screen so nothing behind it can be clicked.
 public class Popup {
 
 	private static final int WIDTH = 660;
@@ -30,7 +29,6 @@ public class Popup {
 		return new Popup(title, message, ok, null);
 	}
 
-	// needs the Graphics to measure the text, so it runs the first time we draw
 	private void layout(Graphics2D g) {
 		lines = new ArrayList<>();
 		for (String paragraph : message.split("\n")) {
@@ -88,7 +86,6 @@ public class Popup {
 		}
 	}
 
-	// which option was clicked, or -1
 	public int clicked(int mx, int my) {
 		for (int i = 0; i < buttons.size(); i++) {
 			if (buttons.get(i).wasClicked(mx, my)) {
