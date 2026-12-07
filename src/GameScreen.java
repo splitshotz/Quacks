@@ -17,15 +17,6 @@ public abstract class GameScreen extends JPanel implements MouseListener, MouseM
 	public static final int WIDTH = 1280;
 	public static final int HEIGHT = 720;
 
-	private static final String RULES = "Everyone brews at the same time. Press Draw to pull a random chip from your bag. "
-			+ "It goes that many spaces past your last chip (or past your droplet / rat for the first chip).\n"
-			+ "If your white chips add up to more than 7 your pot explodes and you have to stop. "
-			+ "The flask puts your last white chip back, once, until you refill it.\n"
-			+ "After brewing: the furthest safe pot rolls the bonus die, then green, purple and black chips act, "
-			+ "you get a ruby if your scoring space has one, then points and coins. Exploded pots pick points OR coins.\n"
-			+ "Buy up to 2 chips of different colors. 2 rubies move your droplet or refill your flask.\n"
-			+ "After 9 rounds, every 5 coins and 2 rubies are worth a point. Most points wins.";
-
 	protected GameState game;
 	protected ArrayList<Button> buttonList = new ArrayList<Button>();
 	private BufferedImage background;
@@ -53,6 +44,11 @@ public abstract class GameScreen extends JPanel implements MouseListener, MouseM
 	public void onShow() {
 	}
 
+	// the help screen turns this off so choices wait until you go back
+	protected boolean showsDecisions() {
+		return true;
+	}
+
 	protected void paintComponent(Graphics graphics) {
 		super.paintComponent(graphics);
 		Graphics2D g = (Graphics2D) graphics;
@@ -77,7 +73,7 @@ public abstract class GameScreen extends JPanel implements MouseListener, MouseM
 			return notice;
 		}
 		PendingDecision d = game.peekDecision();
-		if (d == null) {
+		if (d == null || !showsDecisions()) {
 			return null;
 		}
 		if (d != shownDecision) {
@@ -92,10 +88,6 @@ public abstract class GameScreen extends JPanel implements MouseListener, MouseM
 	protected void showNotice(String title, String message) {
 		notice = Popup.message(title, message);
 		repaint();
-	}
-
-	protected void showRules() {
-		showNotice("How to Play", RULES);
 	}
 
 	public void mousePressed(MouseEvent e) {

@@ -120,3 +120,6 @@ ScoreBoard BackButton: topLeft: 5,653   bottomRight: 143,699
 GameOver PlayAgainButton: topLeft: 787,247   bottomRight: 1105,465
 GameOver MenuButton: topLeft: 787,490   bottomRight: 1105,582
 GameOver QuitButton: topLeft: 787,600   bottomRight: 1105,692
+
+
+Help BackButton: topLeft: 866,626   bottomRight: 1092,699

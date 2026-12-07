@@ -80,11 +80,11 @@ public class Brewing extends GameScreen {
 
 		String info;
 		if (round == GameState.LAST_ROUND) {
-			info = "STIR! Everyone draws one chip at a time. Stop to reveal nothing and end your round.";
+			info = "Last round: one chip at a time";
 		} else if (game.getCard() != null && game.getCard().isBlue()) {
 			info = game.getCard().getTitle() + ": " + game.getCard().getText();
 		} else {
-			info = "Draw chips until you stop or explode. Click your yellow card to see your bag.";
+			info = "Click your yellow card to see your bag";
 		}
 		ArrayList<String> lines = Theme.wrap(g, info, 560, 15);
 		int y = 30;
@@ -206,7 +206,7 @@ public class Brewing extends GameScreen {
 
 	protected void clicked(int x, int y) {
 		if (helpButton.wasClicked(x, y)) {
-			showRules();
+			game.openHelp();
 		}
 		if (scoresButton.wasClicked(x, y)) {
 			game.setScreen("ScoreBoard");
@@ -242,16 +242,10 @@ public class Brewing extends GameScreen {
 					}
 				}
 				if (count > 0) {
-					if (!text.isEmpty()) {
-						text += ",  ";
-					}
-					text += count + "x " + color.getLabel() + " " + value;
+					text += color.getLabel() + " " + value + ": " + count + "\n";
 				}
 			}
 		}
-		if (text.isEmpty()) {
-			text = "The bag is empty.";
-		}
-		return p.getBag().size() + " chips in the bag:\n" + text;
+		return "Chips: " + p.getBag().size() + "\n" + text;
 	}
 }

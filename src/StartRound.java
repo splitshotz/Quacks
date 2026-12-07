@@ -78,7 +78,7 @@ public class StartRound extends GameScreen {
 			g.setColor(new Color(130, 40, 170));
 		}
 		g.setFont(Theme.font(20));
-		g.drawString(card.isBlue() ? "LASTS ALL ROUND" : "HAPPENS RIGHT AWAY", 795, 355);
+		g.drawString(card.isBlue() ? "ALL ROUND" : "RIGHT NOW", 795, 355);
 	}
 
 	private void drawRatTails(Graphics2D g) {
@@ -87,7 +87,7 @@ public class StartRound extends GameScreen {
 			int[] spot = RAT_SPOTS[p.getColor().ordinal()];
 			String text;
 			if (game.getRound() == 1) {
-				text = "NONE YET";
+				text = "0";
 			} else if (p.getScore() == leader) {
 				text = "LEADER";
 			} else {
@@ -101,7 +101,7 @@ public class StartRound extends GameScreen {
 
 	protected void clicked(int x, int y) {
 		if (helpButton.wasClicked(x, y)) {
-			showRules();
+			game.openHelp();
 		}
 		if (brewButton.wasClicked(x, y)) {
 			game.startBrewing();

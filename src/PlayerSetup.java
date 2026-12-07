@@ -72,7 +72,7 @@ public class PlayerSetup extends GameScreen implements KeyListener {
 	protected void clicked(int x, int y) {
 		requestFocusInWindow();
 		if (helpButton.wasClicked(x, y)) {
-			showRules();
+			game.openHelp();
 		}
 		if (backButton.wasClicked(x, y)) {
 			game.setScreen("MainMenu");
@@ -105,12 +105,12 @@ public class PlayerSetup extends GameScreen implements KeyListener {
 	private void tryToStart() {
 		for (int i = 0; i < 4; i++) {
 			if (names[i].trim().isEmpty()) {
-				showNotice("Missing Name", "Player " + (i + 1) + " needs a name.");
+				showNotice("Missing Name", "Player " + (i + 1) + " needs a name");
 				return;
 			}
 			for (int j = 0; j < i; j++) {
 				if (names[i].trim().equalsIgnoreCase(names[j].trim())) {
-					showNotice("Same Name", "Two players can't both be called " + names[i].trim() + ".");
+					showNotice("Same Name", "Names have to be different");
 					return;
 				}
 			}

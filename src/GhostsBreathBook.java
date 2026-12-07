@@ -17,7 +17,7 @@ public class GhostsBreathBook extends IngredientBook {
 			return;
 		}
 		PendingDecision d = new PendingDecision(PendingDecision.PURPLE_CHIPS, player, "Ghost's Breath",
-				"Purple chips in your pot: " + purples + ". Pick a chip in your pot to trade up, it goes straight into your bag.");
+				"Purples: " + purples + "\nTrade a chip up (goes in your bag)");
 		for (ChipColor color : TRADEABLE) {
 			addTrade(game, player, d, color, 1, 2);
 			if (purples >= 2) {

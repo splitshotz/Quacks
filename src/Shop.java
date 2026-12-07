@@ -217,13 +217,13 @@ public class Shop extends GameScreen {
 	protected void clicked(int x, int y) {
 		Player p = game.getShopper();
 		if (helpButton.wasClicked(x, y)) {
-			showRules();
+			game.openHelp();
 		}
 		for (int i = 0; i < chipButtons.size(); i++) {
 			if (chipButtons.get(i).wasClicked(x, y)) {
 				String problem = game.addToCart(chipColors.get(i), chipValues.get(i));
 				if (problem != null) {
-					showNotice("Can't Add That", problem);
+					showNotice("Can't Buy", problem);
 				}
 			}
 		}
@@ -241,7 +241,7 @@ public class Shop extends GameScreen {
 		if (dropletButton.wasClicked(x, y)) {
 			String problem = game.moveDropletWithRubies();
 			if (problem != null) {
-				showNotice("Not Enough Rubies", problem);
+				showNotice("Can't Move", problem);
 			}
 		}
 		if (flaskButton.wasClicked(x, y)) {

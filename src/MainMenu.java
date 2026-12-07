@@ -21,7 +21,7 @@ public class MainMenu extends GameScreen {
 			game.setScreen("PlayerSetup");
 		}
 		if (helpButton.wasClicked(x, y)) {
-			showRules();
+			game.openHelp();
 		}
 		if (exitButton.wasClicked(x, y)) {
 			System.exit(0);

@@ -22,6 +22,7 @@ public class QuacksFrame extends JFrame {
 		addScreen("Evaluation", new Evaluation(game));
 		addScreen("Shop", new Shop(game));
 		addScreen("GameOver", new GameOver(game));
+		addScreen("Help", new Help(game));
 
 		add(mainPanel);
 		pack();

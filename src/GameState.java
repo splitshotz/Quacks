@@ -20,6 +20,8 @@ public class GameState {
 	private static final ChipColor[] BOOK_COLORS = { ChipColor.GREEN, ChipColor.BLUE, ChipColor.RED, ChipColor.YELLOW };
 
 	private QuacksFrame frame;
+	private String screen = "MainMenu";
+	private String screenBeforeHelp = "MainMenu";
 	private Random rand = new Random();
 	private ArrayList<Player> players = new ArrayList<>();
 	private int round;
@@ -46,9 +48,19 @@ public class GameState {
 	}
 
 	public void setScreen(String name) {
+		screen = name;
 		if (frame != null) {
 			frame.setScreen(name);
 		}
+	}
+
+	public void openHelp() {
+		screenBeforeHelp = screen;
+		setScreen("Help");
+	}
+
+	public void closeHelp() {
+		setScreen(screenBeforeHelp);
 	}
 
 	public void setupGame(String[] names, PlayerColor[] colors) {
@@ -98,16 +110,16 @@ public class GameState {
 		}
 
 		if (round == 2) {
-			ask(notice(null, "Round 2", "The Mandrake (yellow) book is open. Yellow chips can be bought from now on."));
+			ask(notice(null, "Round 2", "Yellow chips are in the shop"));
 		} else if (round == 3) {
-			ask(notice(null, "Round 3", "The Ghost's Breath (purple) book is open. Purple chips can be bought from now on."));
+			ask(notice(null, "Round 3", "Purple chips are in the shop"));
 		} else if (round == 6) {
 			for (Player p : players) {
 				give(p, ChipColor.WHITE, 1);
 			}
-			ask(notice(null, "Round 6", "Everyone puts one more white 1-chip into their bag."));
+			ask(notice(null, "Round 6", "Everyone gets a White 1"));
 		} else if (round == LAST_ROUND) {
-			ask(notice(null, "Last Round", "Stir! Everyone draws one chip at a time. Press Stop to reveal nothing and end your round. No shopping after this round."));
+			ask(notice(null, "Last Round", "One chip at a time\nNo shop after this round"));
 		}
 
 		card = deck.draw();
@@ -141,8 +153,8 @@ public class GameState {
 					int rats = p.getPot().getRats();
 					if (rats > 0) {
 						PendingDecision d = new PendingDecision(PendingDecision.GOOD_START, p, title,
-								"You have " + rats + " rat tails. Use them, or give some up for the same number of rubies.");
-						d.addOption("Use my rat tails");
+								"Rat tails: " + rats);
+						d.addOption("Use rat tails");
 						for (int i = 1; i <= Math.min(3, rats); i++) {
 							d.addOption("Take " + i + (i == 1 ? " ruby" : " rubies"));
 						}
@@ -156,7 +168,7 @@ public class GameState {
 				}
 				break;
 			case RAT_INFESTATION:
-				ask(notice(null, title, "Rat tails are doubled this round."));
+				ask(notice(null, title, "Rat tails x2"));
 				break;
 			case CHOOSE_WISELY:
 				for (Player p : turnOrder()) {
@@ -170,7 +182,7 @@ public class GameState {
 					}
 				}
 				if (!canGive(ChipColor.PURPLE, 1)) {
-					ask(notice(null, title, "Purple chips aren't out yet, so everyone moves their droplet 2 spaces."));
+					ask(notice(null, title, "No purple chips yet\nEveryone: droplet +2"));
 				}
 				break;
 			case CHOOSE_ONE:
@@ -187,7 +199,7 @@ public class GameState {
 			case ROLL_THE_DIE:
 				String rolls = "";
 				for (Player p : turnOrder()) {
-					rolls += p.getName() + " rolled " + BonusDie.describe(rollFor(p)) + ".  ";
+					rolls += p.getName() + ": " + BonusDie.describe(rollFor(p)) + "\n";
 				}
 				ask(notice(null, title, rolls));
 				break;
@@ -202,7 +214,7 @@ public class GameState {
 						got += p.getName() + " ";
 					}
 				}
-				ask(notice(null, title, "A green 1-chip goes to: " + got));
+				ask(notice(null, title, "Green 1 for: " + got));
 				break;
 			case RATS_ARE_FRIENDS:
 				for (Player p : turnOrder()) {
@@ -219,7 +231,7 @@ public class GameState {
 				for (Player p : turnOrder()) {
 					if (p.getRubies() > 0) {
 						PendingDecision d = new PendingDecision(PendingDecision.WHEEL_AND_DEAL, p, title,
-								"Trade 1 ruby for any one 1-chip (not purple or black)?");
+								"Trade 1 ruby for a 1-chip?");
 						addChipChoice(d, ChipColor.ORANGE, 1);
 						for (ChipColor color : BOOK_COLORS) {
 							addChipChoice(d, color, 1);
@@ -246,7 +258,7 @@ public class GameState {
 				for (Player p : players) {
 					p.getPot().moveDroplet(1);
 				}
-				ask(notice(null, title, "Everyone moves their droplet 1 space forward."));
+				ask(notice(null, title, "Everyone: droplet +1"));
 				break;
 			case CHARITY:
 				int fewestRubies = Integer.MAX_VALUE;
@@ -260,7 +272,7 @@ public class GameState {
 						names += p.getName() + " ";
 					}
 				}
-				ask(notice(null, title, "A ruby goes to: " + names));
+				ask(notice(null, title, "Ruby for: " + names));
 				break;
 			default:
 				break;
@@ -270,20 +282,20 @@ public class GameState {
 	private void opportuneMoment(Player p) {
 		ArrayList<Chip> drawn = p.getBag().draw(4);
 		PendingDecision d = new PendingDecision(PendingDecision.OPPORTUNE_MOMENT, p, card.getTitle(),
-				"You drew " + listChips(drawn) + ". You may trade one of them for the next bigger chip of the same color.");
+				"Drew: " + listChips(drawn) + "\nTrade one up?");
 		ArrayList<String> seen = new ArrayList<>();
 		for (Chip c : drawn) {
 			int next = c.getValue() == 1 ? 2 : 4;
 			IngredientBook book = books.get(c.getColor());
 			if (c.getValue() < 4 && book != null && book.sells(next) && canGive(c.getColor(), next) && !seen.contains(c.toString())) {
 				seen.add(c.toString());
-				d.addChipOption("Trade " + c + " for " + c.getColor().getLabel() + " " + next, c, new Chip(c.getColor(), next));
+				d.addChipOption(c + " > " + next, c, new Chip(c.getColor(), next));
 			}
 		}
 		p.getBag().addAll(drawn);
 		if (d.getChipOptionCount() == 0) {
 			give(p, ChipColor.GREEN, 1);
-			ask(notice(p, card.getTitle(), "You drew " + listChips(drawn) + ". Nothing could be traded, so you get a green 1-chip."));
+			ask(notice(p, card.getTitle(), "Drew: " + listChips(drawn) + "\nNothing to trade. You get a Green 1"));
 		} else {
 			d.addOption("No trade");
 			ask(d);
@@ -306,10 +318,10 @@ public class GameState {
 			Player p = players.get(i);
 			if (sums[i] == lowest) {
 				give(p, ChipColor.BLUE, 2);
-				result += p.getName() + " drew " + sums[i] + " and gets a blue 2-chip.  ";
+				result += p.getName() + ": " + sums[i] + ", Blue 2\n";
 			} else {
 				p.addRubies(1);
-				result += p.getName() + " drew " + sums[i] + " and gets a ruby.  ";
+				result += p.getName() + ": " + sums[i] + ", 1 ruby\n";
 			}
 		}
 		ask(notice(null, card.getTitle(), result));
@@ -317,7 +329,7 @@ public class GameState {
 
 	private void addChipChoice(PendingDecision d, ChipColor color, int value) {
 		if (canGive(color, value)) {
-			d.addChipOption(color.getLabel() + " " + value + "-chip", new Chip(color, value), null);
+			d.addChipOption(color.getLabel() + " " + value, new Chip(color, value), null);
 		}
 	}
 
@@ -396,7 +408,7 @@ public class GameState {
 		if (card == FortuneCard.WELL_STIRRED && chip.getColor() == ChipColor.WHITE && !p.hasReturnedWhite()) {
 			p.setReturnedWhite();
 			PendingDecision d = new PendingDecision(PendingDecision.WELL_STIRRED, p, card.getTitle(),
-					"You drew your first white chip (" + chip + "). Put it back into your bag?");
+					"First white: " + chip + "\nPut it back?");
 			d.addOption("Put it back");
 			d.addOption("Keep it");
 			ask(d);
@@ -404,7 +416,7 @@ public class GameState {
 		if (card == FortuneCard.SECOND_CHANCE && !p.usedSecondChance() && pot.getChips().size() == 5) {
 			p.setUsedSecondChance();
 			PendingDecision d = new PendingDecision(PendingDecision.SECOND_CHANCE, p, card.getTitle(),
-					"You placed your first 5 chips. Keep going, or put them all back and start over?");
+					"5 chips in. Start over?");
 			d.addOption("Keep going");
 			d.addOption("Start over");
 			ask(d);
@@ -443,11 +455,11 @@ public class GameState {
 				if (!p.isExploded() && !p.getPot().isFull() && p.getBag().size() > 0) {
 					ArrayList<Chip> drawn = p.getBag().draw(5);
 					PendingDecision d = new PendingDecision(PendingDecision.STRONG_INGREDIENT, p, card.getTitle(),
-							"You stopped in time, so you drew 5 more chips. You may place one of them in your pot.");
+							"Drew 5 chips. Place one?");
 					for (Chip c : drawn) {
 						d.addChipOption("Place " + c, c, null);
 					}
-					d.addOption("Place none");
+					d.addOption("None");
 					p.getBag().addAll(drawn);
 					ask(d);
 				}
@@ -525,7 +537,7 @@ public class GameState {
 			if (card == FortuneCard.SCHADENFREUDE && p.isExploded()) {
 				Player left = getLeftOf(p);
 				PendingDecision d = new PendingDecision(PendingDecision.SCHADENFREUDE, left, card.getTitle(),
-						p.getName() + "'s pot exploded, so you get any one 2-chip.");
+						p.getName() + " exploded. Take a 2-chip");
 				for (ChipColor color : BOOK_COLORS) {
 					addChipChoice(d, color, 2);
 				}
@@ -621,24 +633,24 @@ public class GameState {
 			return null;
 		}
 		if (!book.isUnlocked(round)) {
-			return "The " + book.getName() + " book opens in round " + book.getUnlockRound() + ".";
+			return "Unlocks in round " + book.getUnlockRound();
 		}
 		if (cart.size() + p.getBought().size() >= 2) {
-			return "You can only buy 2 chips each round.";
+			return "2 chips max";
 		}
 		if (p.getBought().contains(color)) {
-			return "You already bought a " + color.getLabel().toLowerCase() + " chip. Your 2 chips have to be different colors.";
+			return "Already bought " + color.getLabel().toLowerCase();
 		}
 		for (Chip c : cart) {
 			if (c.getColor() == color) {
-				return "Your 2 chips have to be different colors.";
+				return "Pick 2 different colors";
 			}
 		}
 		if (!supply.has(color, value)) {
-			return "There are no " + color.getLabel().toLowerCase() + " " + value + "-chips left.";
+			return "Sold out";
 		}
 		if (getCartTotal() + book.getPrice(value) > p.getCoins()) {
-			return "You don't have enough coins for that.";
+			return "Not enough coins";
 		}
 		cart.add(new Chip(color, value));
 		return null;
@@ -670,7 +682,7 @@ public class GameState {
 	public String moveDropletWithRubies() {
 		Player p = getShopper();
 		if (p.getRubies() < 2) {
-			return "Moving your droplet costs 2 rubies.";
+			return "Need 2 rubies";
 		}
 		p.addRubies(-2);
 		p.getPot().moveDroplet(1);
@@ -680,10 +692,10 @@ public class GameState {
 	public String refillFlaskWithRubies() {
 		Player p = getShopper();
 		if (p.isFlaskFull()) {
-			return "Your flask is already full.";
+			return "Flask is full";
 		}
 		if (p.getRubies() < 2) {
-			return "Refilling your flask costs 2 rubies.";
+			return "Need 2 rubies";
 		}
 		p.addRubies(-2);
 		p.setFlaskFull(true);
@@ -913,7 +925,7 @@ public class GameState {
 		for (int i = 0; i < chips.size(); i++) {
 			text += (i > 0 ? ", " : "") + chips.get(i);
 		}
-		return text.isEmpty() ? "nothing" : text;
+		return text.isEmpty() ? "none" : text;
 	}
 
 	public TurnOrder turnOrder() {

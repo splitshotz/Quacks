@@ -162,10 +162,10 @@ public class Evaluation extends GameScreen {
 			}
 		} else if (next != null) {
 			line1 = next.getName() + " ROLLS";
-			line2 = "FURTHEST SAFE POT";
+			line2 = "FURTHEST POT";
 		} else {
 			line1 = "NOBODY ROLLS";
-			line2 = "EVERY POT EXPLODED";
+			line2 = "ALL EXPLODED";
 		}
 		g.setColor(Color.BLACK);
 		Theme.fitted(g, line1, 175, 657, 20, 285);
@@ -194,7 +194,7 @@ public class Evaluation extends GameScreen {
 
 	protected void clicked(int x, int y) {
 		if (helpButton.wasClicked(x, y)) {
-			showRules();
+			game.openHelp();
 		}
 		if (rollButton.wasClicked(x, y)) {
 			game.rollDie();

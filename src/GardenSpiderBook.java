@@ -20,7 +20,7 @@ public class GardenSpiderBook extends IngredientBook {
 			return;
 		}
 		PendingDecision d = new PendingDecision(PendingDecision.GREEN_CHIPS, player, "Garden Spider",
-				"Green chips at the end of your pot: " + greens + ". Pay 1 ruby for each space you want to move your droplet.");
+				"Greens at the end: " + greens + "\n1 ruby = droplet +1");
 		d.addOption("Pay 1 ruby");
 		if (most == 2) {
 			d.addOption("Pay 2 rubies");
