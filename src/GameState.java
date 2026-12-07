@@ -8,6 +8,7 @@ import java.util.Random;
 public class GameState {
 
 	public static final int LAST_ROUND = 9;
+	private static final String CARD_TITLE = "Fortune Card";
 
 	public static final int BONUS_DIE = 0;
 	public static final int CHIP_ACTIONS = 1;
@@ -79,14 +80,15 @@ public class GameState {
 		players.clear();
 		for (int i = 0; i < names.length; i++) {
 			Player p = new Player(names[i], colors[i], rand);
+			Bag bag = p.getBag();
 			for (int j = 0; j < 4; j++) {
-				give(p, ChipColor.WHITE, 1);
+				bag.add(supply.take(ChipColor.WHITE, 1));
 			}
-			give(p, ChipColor.WHITE, 2);
-			give(p, ChipColor.WHITE, 2);
-			give(p, ChipColor.WHITE, 3);
-			give(p, ChipColor.ORANGE, 1);
-			give(p, ChipColor.GREEN, 1);
+			bag.add(supply.take(ChipColor.WHITE, 2));
+			bag.add(supply.take(ChipColor.WHITE, 2));
+			bag.add(supply.take(ChipColor.WHITE, 3));
+			bag.add(supply.take(ChipColor.ORANGE, 1));
+			bag.add(supply.take(ChipColor.GREEN, 1));
 			players.add(p);
 		}
 
@@ -143,13 +145,12 @@ public class GameState {
 	}
 
 	private void playCard() {
-		String title = card.getTitle();
 		switch (card) {
 			case A_GOOD_START:
 				for (Player p : turnOrder()) {
 					int rats = p.getPot().getRats();
 					if (rats > 0) {
-						PendingDecision d = new PendingDecision(PendingDecision.GOOD_START, p, title,
+						PendingDecision d = new PendingDecision(PendingDecision.GOOD_START, p, CARD_TITLE,
 								"Rat tails: " + rats);
 						d.addOption("Use rat tails");
 						for (int i = 1; i <= Math.min(3, rats); i++) {
@@ -165,12 +166,12 @@ public class GameState {
 				}
 				break;
 			case RAT_INFESTATION:
-				ask(notice(null, title, "Rat tails x2"));
+				ask(notice(null, CARD_TITLE, "Rat tails x2"));
 				break;
 			case CHOOSE_WISELY:
 				for (Player p : turnOrder()) {
 					if (canGive(ChipColor.PURPLE, 1)) {
-						PendingDecision d = new PendingDecision(PendingDecision.CHOOSE_WISELY, p, title, card.getText());
+						PendingDecision d = new PendingDecision(PendingDecision.CHOOSE_WISELY, p, CARD_TITLE, card.getText());
 						d.addOption("Move droplet 2 spaces");
 						d.addOption("Take a purple chip");
 						ask(d);
@@ -179,12 +180,12 @@ public class GameState {
 					}
 				}
 				if (!canGive(ChipColor.PURPLE, 1)) {
-					ask(notice(null, title, "No purple chips yet\nEveryone: droplet +2"));
+					ask(notice(null, CARD_TITLE, "No purple chips yet\nEveryone: droplet +2"));
 				}
 				break;
 			case CHOOSE_ONE:
 				for (Player p : turnOrder()) {
-					PendingDecision d = new PendingDecision(PendingDecision.CHOOSE_ONE, p, title, card.getText());
+					PendingDecision d = new PendingDecision(PendingDecision.CHOOSE_ONE, p, CARD_TITLE, card.getText());
 					addChipChoice(d, ChipColor.BLACK, 1);
 					for (ChipColor color : BOOK_COLORS) {
 						addChipChoice(d, color, 2);
@@ -198,7 +199,7 @@ public class GameState {
 				for (Player p : turnOrder()) {
 					rolls += p.getName() + ": " + BonusDie.describe(rollFor(p)) + "\n";
 				}
-				ask(notice(null, title, rolls));
+				ask(notice(null, CARD_TITLE, rolls));
 				break;
 			case BEGINNERS_BONUS:
 				int fewestPoints = Integer.MAX_VALUE;
@@ -211,11 +212,11 @@ public class GameState {
 						got += p.getName() + " ";
 					}
 				}
-				ask(notice(null, title, "Green 1 for: " + got));
+				ask(notice(null, CARD_TITLE, "Green 1 for: " + got));
 				break;
 			case RATS_ARE_FRIENDS:
 				for (Player p : turnOrder()) {
-					PendingDecision d = new PendingDecision(PendingDecision.RAT_FRIENDS, p, title, card.getText());
+					PendingDecision d = new PendingDecision(PendingDecision.RAT_FRIENDS, p, CARD_TITLE, card.getText());
 					for (ChipColor color : BOOK_COLORS) {
 						addChipChoice(d, color, 4);
 					}
@@ -227,7 +228,7 @@ public class GameState {
 			case WHEEL_AND_DEAL:
 				for (Player p : turnOrder()) {
 					if (p.getRubies() > 0) {
-						PendingDecision d = new PendingDecision(PendingDecision.WHEEL_AND_DEAL, p, title,
+						PendingDecision d = new PendingDecision(PendingDecision.WHEEL_AND_DEAL, p, CARD_TITLE,
 								"Trade 1 ruby for a 1-chip?");
 						addChipChoice(d, ChipColor.ORANGE, 1);
 						for (ChipColor color : BOOK_COLORS) {
@@ -243,7 +244,7 @@ public class GameState {
 				break;
 			case JUST_IN_TIME:
 				for (Player p : turnOrder()) {
-					PendingDecision d = new PendingDecision(PendingDecision.JUST_IN_TIME, p, title, card.getText());
+					PendingDecision d = new PendingDecision(PendingDecision.JUST_IN_TIME, p, CARD_TITLE, card.getText());
 					d.addOption("Take 4 points");
 					if (p.getBag().contains(ChipColor.WHITE, 1)) {
 						d.addOption("Remove a white 1-chip");
@@ -255,7 +256,7 @@ public class GameState {
 				for (Player p : players) {
 					p.getPot().moveDroplet(1);
 				}
-				ask(notice(null, title, "Everyone: droplet +1"));
+				ask(notice(null, CARD_TITLE, "Everyone: droplet +1"));
 				break;
 			case CHARITY:
 				int fewestRubies = Integer.MAX_VALUE;
@@ -269,7 +270,7 @@ public class GameState {
 						names += p.getName() + " ";
 					}
 				}
-				ask(notice(null, title, "Ruby for: " + names));
+				ask(notice(null, CARD_TITLE, "Ruby for: " + names));
 				break;
 			default:
 				break;
@@ -278,7 +279,7 @@ public class GameState {
 
 	private void opportuneMoment(Player p) {
 		ArrayList<Chip> drawn = p.getBag().draw(4);
-		PendingDecision d = new PendingDecision(PendingDecision.OPPORTUNE_MOMENT, p, card.getTitle(),
+		PendingDecision d = new PendingDecision(PendingDecision.OPPORTUNE_MOMENT, p, CARD_TITLE,
 				"Drew: " + listChips(drawn) + "\nTrade one up?");
 		ArrayList<String> seen = new ArrayList<>();
 		for (Chip c : drawn) {
@@ -292,7 +293,7 @@ public class GameState {
 		p.getBag().addAll(drawn);
 		if (d.getChipOptionCount() == 0) {
 			give(p, ChipColor.GREEN, 1);
-			ask(notice(p, card.getTitle(), "Drew: " + listChips(drawn) + "\nNothing to trade. You get a Green 1"));
+			ask(notice(p, CARD_TITLE, "Drew: " + listChips(drawn) + "\nNothing to trade. You get a Green 1"));
 		} else {
 			d.addOption("No trade");
 			ask(d);
@@ -321,7 +322,7 @@ public class GameState {
 				result += p.getName() + ": " + sums[i] + ", 1 ruby\n";
 			}
 		}
-		ask(notice(null, card.getTitle(), result));
+		ask(notice(null, CARD_TITLE, result));
 	}
 
 	private void addChipChoice(PendingDecision d, ChipColor color, int value) {
@@ -404,7 +405,7 @@ public class GameState {
 
 		if (card == FortuneCard.WELL_STIRRED && chip.getColor() == ChipColor.WHITE && !p.hasReturnedWhite()) {
 			p.setReturnedWhite();
-			PendingDecision d = new PendingDecision(PendingDecision.WELL_STIRRED, p, card.getTitle(),
+			PendingDecision d = new PendingDecision(PendingDecision.WELL_STIRRED, p, CARD_TITLE,
 					"First white: " + chip + "\nPut it back?");
 			d.addOption("Put it back");
 			d.addOption("Keep it");
@@ -412,7 +413,7 @@ public class GameState {
 		}
 		if (card == FortuneCard.SECOND_CHANCE && !p.usedSecondChance() && pot.getChips().size() == 5) {
 			p.setUsedSecondChance();
-			PendingDecision d = new PendingDecision(PendingDecision.SECOND_CHANCE, p, card.getTitle(),
+			PendingDecision d = new PendingDecision(PendingDecision.SECOND_CHANCE, p, CARD_TITLE,
 					"5 chips in. Start over?");
 			d.addOption("Keep going");
 			d.addOption("Start over");
@@ -449,7 +450,7 @@ public class GameState {
 			for (Player p : turnOrder()) {
 				if (!p.isExploded() && !p.getPot().isFull() && p.getBag().size() > 0) {
 					ArrayList<Chip> drawn = p.getBag().draw(5);
-					PendingDecision d = new PendingDecision(PendingDecision.STRONG_INGREDIENT, p, card.getTitle(),
+					PendingDecision d = new PendingDecision(PendingDecision.STRONG_INGREDIENT, p, CARD_TITLE,
 							"Drew 5 chips. Place one?");
 					for (Chip c : drawn) {
 						d.addChipOption("Place " + c, c, null);
@@ -531,7 +532,7 @@ public class GameState {
 
 			if (card == FortuneCard.SCHADENFREUDE && p.isExploded()) {
 				Player left = getLeftOf(p);
-				PendingDecision d = new PendingDecision(PendingDecision.SCHADENFREUDE, left, card.getTitle(),
+				PendingDecision d = new PendingDecision(PendingDecision.SCHADENFREUDE, left, CARD_TITLE,
 						p.getName() + " exploded. Take a 2-chip");
 				for (ChipColor color : BOOK_COLORS) {
 					addChipChoice(d, color, 2);

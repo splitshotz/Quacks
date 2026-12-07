@@ -63,12 +63,11 @@ public class StartRound extends GameScreen {
 		g.setColor(Theme.CREAM);
 		g.fillRect(803, 177, 422, 128);
 		g.setColor(Color.BLACK);
-		Theme.centered(g, card.getTitle().toUpperCase(), 1013, 205, 22);
-		ArrayList<String> lines = Theme.wrap(g, card.getText(), 400, 17);
-		int y = 233;
+		ArrayList<String> lines = Theme.wrap(g, card.getText(), 400, 20);
+		int y = 248 - (lines.size() - 1) * 13;
 		for (String line : lines) {
-			Theme.centered(g, line, 1013, y, 17);
-			y += 22;
+			Theme.centered(g, line, 1013, y, 20);
+			y += 26;
 		}
 
 		if (card.isBlue()) {

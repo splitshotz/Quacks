@@ -86,7 +86,7 @@ public class Brewing extends GameScreen {
 		if (round == GameState.LAST_ROUND) {
 			info = "Last round: one chip at a time";
 		} else if (game.getCard() != null && game.getCard().isBlue()) {
-			info = game.getCard().getTitle() + ": " + game.getCard().getText();
+			info = game.getCard().getText();
 		}
 		g.setColor(Color.BLACK);
 		Theme.text(g, "Click a yellow box to see that bag", 197, info.isEmpty() ? 42 : 29, 15);
