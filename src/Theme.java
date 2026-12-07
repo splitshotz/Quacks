@@ -5,6 +5,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import javax.imageio.ImageIO;
@@ -22,6 +23,8 @@ public class Theme {
 	public static final Color LIGHT_GRAY = new Color(217, 217, 217);
 
 	private static HashMap<String, BufferedImage> images = new HashMap<>();
+	private static HashMap<Integer, Font> fonts = new HashMap<>();
+	private static Font bungee;
 
 	// Every screen image is 1920x1080, so we shrink it once to the 1280x720 window
 	public static BufferedImage image(String name) {
@@ -41,8 +44,21 @@ public class Theme {
 		return images.get(name);
 	}
 
+	// Bungee is the font we used in Figma. If it can't load for some reason we fall back to a normal bold font.
 	public static Font font(int size) {
-		return new Font("SansSerif", Font.BOLD, size);
+		if (bungee == null) {
+			try {
+				InputStream in = Theme.class.getResourceAsStream("/fonts/Bungee-Regular.ttf");
+				bungee = Font.createFont(Font.TRUETYPE_FONT, in);
+				in.close();
+			} catch (Exception e) {
+				bungee = new Font("SansSerif", Font.BOLD, 12);
+			}
+		}
+		if (!fonts.containsKey(size)) {
+			fonts.put(size, bungee.deriveFont((float) size));
+		}
+		return fonts.get(size);
 	}
 
 	public static Color chipColor(ChipColor color) {

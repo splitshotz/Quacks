@@ -155,9 +155,9 @@ public class Brewing extends GameScreen {
 			g.setColor(new Color(233, 60, 60, 80));
 			g.fillOval(13 + ox, 90 + oy, 330, 276);
 			g.setColor(Color.BLACK);
-			Theme.centered(g, "BOOM!", 180 + ox, 82 + oy, 34);
+			Theme.centered(g, "BOOM!", 181 + ox, 246 + oy, 48);
 			g.setColor(Theme.RED);
-			Theme.centered(g, "BOOM!", 178 + ox, 80 + oy, 34);
+			Theme.centered(g, "BOOM!", 178 + ox, 243 + oy, 48);
 		}
 	}
 
